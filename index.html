@@ -133,7 +133,7 @@
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="relative z-10 flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col justify-center">
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col justify-center">
 
         <!-- =============================================================== -->
         <!-- 1. STUDENT SIGN-IN SCREEN                                       -->
@@ -152,32 +152,30 @@
             </div>
 
             <div class="bg-white/95 backdrop-blur text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-sky-200 space-y-5">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-3xl flex items-center justify-center shrink-0 shadow-inner">
-                        ⛄
-                    </div>
-                    <div>
-                        <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900">Player Check-In</h3>
-                        <p class="text-xs text-slate-500">Enter the 4-digit Game PIN from the board</p>
-                    </div>
-                </div>
-
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">4-Digit Game PIN</label>
-                        <input type="text" id="join-pin-input" maxlength="4" inputmode="numeric" placeholder="e.g., 4821"
+                        <label for="join-pin-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                            4-Digit Game PIN (From Teacher's Screen)
+                        </label>
+                        <input type="text" id="join-pin-input" maxlength="4" inputmode="numeric" placeholder="e.g. 4829"
                             oninput="handlePinQuickAccess(this.value)"
-                            onkeydown="if(event.key === 'Enter') joinGameAsStudent()"
-                            class="w-full px-4 py-3.5 bg-sky-50 border-2 border-sky-200 rounded-2xl text-center text-2xl sm:text-3xl font-display font-bold tracking-widest text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white transition">
+                            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); joinGameAsStudent(); }"
+                            class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-300 rounded-2xl text-center text-3xl font-display font-bold tracking-widest text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white transition">
                     </div>
+
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your First Name</label>
-                        <input type="text" id="join-name-input" maxlength="20" placeholder="Enter your first name..."
-                            onkeydown="if(event.key === 'Enter') joinGameAsStudent()"
-                            class="w-full px-4 py-3.5 bg-sky-50 border-2 border-sky-200 rounded-2xl text-base font-semibold text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white transition">
+                        <label for="join-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Your First Name
+                        </label>
+                        <input type="text" id="join-name-input" maxlength="18" placeholder="Enter your name..."
+                            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); joinGameAsStudent(); }"
+                            class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-300 rounded-2xl text-center text-xl font-bold text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white transition">
                     </div>
-                    <div id="join-error-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 text-center"></div>
-                    <button id="join-submit-btn" onclick="joinGameAsStudent()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-lg shadow-lg shadow-sky-600/30 transition active:scale-[0.99]">
+
+                    <div id="join-error-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center"></div>
+
+                    <button type="button" id="join-submit-btn" onclick="joinGameAsStudent()"
+                        class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-lg sm:text-xl shadow-xl transition active:scale-[0.99]">
                         ⛄ Join Snowman Rush →
                     </button>
                 </div>
@@ -185,62 +183,54 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- 2. TEACHER PROJECTOR HOST VIEW (LOBBY, LIVE SNOWMAN GALLERY, PODIUM) -->
+        <!-- 2. TEACHER PROJECTOR HOST VIEW                                  -->
         <!-- =============================================================== -->
-        <section id="view-host" class="hidden space-y-5 animate-pop">
-            <!-- Cloud Warning Banner -->
-            <div id="host-cloud-warning" class="hidden bg-rose-950/90 border-2 border-rose-500/70 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-100 shadow-lg">
-                <div class="flex items-start gap-3">
-                    <i data-lucide="wifi-off" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
-                    <div class="text-xs sm:text-sm">
-                        <strong class="text-white block">Multi-Device Sync Not Connected Yet</strong>
-                        <span>Click Cloud Setup if student Chromebooks aren't appearing.</span>
-                    </div>
-                </div>
-                <button onclick="openCloudSetupModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
-                    Cloud Setup
-                </button>
+        <section id="view-host" class="hidden w-full space-y-5 animate-pop">
+            <!-- Cloud Warning Banner if Offline -->
+            <div id="host-cloud-warning" class="hidden bg-amber-500/20 border border-amber-400/40 text-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3 text-xs sm:text-sm">
+                <span><strong>Local Preview Mode:</strong> Students on other Chromebooks need Firebase Cloud connected.</span>
+                <button onclick="openCloudSetupModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold shrink-0">Connect Cloud</button>
             </div>
 
-            <!-- Host Top Control Bar -->
-            <div class="bg-slate-900/90 border border-sky-400/25 rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
-                <div class="flex flex-wrap items-center gap-4">
-                    <div class="bg-white text-slate-950 px-5 py-2.5 rounded-2xl shadow-inner text-center">
-                        <span class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Join Game PIN</span>
-                        <span id="host-pin-display" class="font-display font-bold text-3xl sm:text-4xl tracking-widest text-indigo-700">----</span>
+            <!-- Projector Top Control & Game PIN Card -->
+            <div class="bg-slate-900/90 border-2 border-sky-400/35 rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-2xl">
+                <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                    <div class="bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 px-6 py-3 rounded-2xl shadow-lg text-center">
+                        <span class="block text-xs font-extrabold uppercase tracking-widest opacity-80">Game PIN</span>
+                        <span id="host-pin-display" class="font-display font-bold text-5xl sm:text-6xl tracking-widest">----</span>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span id="host-phase-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-400/20 text-sky-300 border border-sky-400/30">
+                            <span id="host-phase-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider bg-sky-400/20 text-sky-300 border border-sky-400/30">
                                 Snowman Lobby
                             </span>
-                            <span class="text-xs font-semibold text-slate-300">
-                                <strong id="host-player-count" class="text-white">0</strong> Builders Joined
+                            <span class="text-sm sm:text-base font-semibold text-slate-300">
+                                <strong id="host-player-count" class="text-white text-base sm:text-lg">0</strong> Builders Joined
                             </span>
-                            <span id="host-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                            <span id="host-mode-pill" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40">
                                 4 Teams Mode
                             </span>
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-                            Enter PIN <strong id="host-pin-inline" class="text-amber-300">----</strong> • Solve math problems to build giant Snowmen!
+                        <p class="text-sm sm:text-base text-slate-200 mt-1.5">
+                            Enter PIN <strong id="host-pin-inline" class="text-amber-300 text-base sm:text-lg">----</strong> • Solve math problems to build giant Snowmen!
                         </p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="toggleHostStandardsDrawer()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition">
+                    <button onclick="toggleHostStandardsDrawer()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/10 transition">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
                         <span>Settings &amp; Standards</span>
                     </button>
-                    <button id="host-start-btn" onclick="hostStartMatch()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm shadow-lg transition">
+                    <button id="host-start-btn" onclick="hostStartMatch()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-lg transition">
                         <i data-lucide="play" class="w-4 h-4"></i>
                         <span>Start 5-Min Rush</span>
                     </button>
-                    <button id="host-end-btn" onclick="hostEndMatchNow()" class="hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-xs shadow-lg transition">
+                    <button id="host-end-btn" onclick="hostEndMatchNow()" class="hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-lg transition">
                         <i data-lucide="flag" class="w-4 h-4"></i>
                         <span>End Match Now</span>
                     </button>
-                    <button onclick="hostCreateNewSession()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30 transition">
+                    <button onclick="hostCreateNewSession()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs sm:text-sm font-bold border border-rose-500/30 transition">
                         New Room
                     </button>
                 </div>
@@ -248,25 +238,36 @@
 
             <!-- Collapsible Game Settings & Standards Configurator -->
             <div id="host-standards-drawer" class="hidden bg-slate-900 border border-sky-400/30 rounded-3xl p-6 space-y-5 shadow-2xl">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-white/10 pb-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 border-b border-white/10 pb-4">
                     <div>
-                        <h3 class="font-display font-bold text-base text-white">Game Mode &amp; Timer</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Choose Teams or Solo Free-For-All and set the game clock.</p>
+                        <h3 class="font-display font-bold text-base sm:text-lg text-white">Game Mode &amp; Timer</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Choose Solo or Teams, number of squads, and clock.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Competition Mode</label>
-                        <select id="host-game-mode" onchange="hostChangeGameMode(this.value)" class="w-full bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-xl px-3 py-2.5">
-                            <option value="teams" selected>4 Teams (Auto-Balanced)</option>
+                        <select id="host-game-mode" onchange="hostChangeGameMode(this.value)" class="w-full bg-slate-800 border border-slate-600 text-white text-sm font-bold rounded-xl px-3 py-2.5">
+                            <option value="teams" selected>Teams Mode</option>
                             <option value="solo">Individual Free-For-All</option>
+                        </select>
+                    </div>
+                    <div id="drawer-team-count-box">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Number of Teams</label>
+                        <select id="host-team-count" onchange="hostChangeTeamCount(this.value)" class="w-full bg-slate-800 border border-slate-600 text-white text-sm font-bold rounded-xl px-3 py-2.5">
+                            <option value="2">2 Teams</option>
+                            <option value="3">3 Teams</option>
+                            <option value="4" selected>4 Teams</option>
+                            <option value="5">5 Teams</option>
+                            <option value="6">6 Teams</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Match Timer</label>
-                        <select id="host-duration-select" onchange="updateStartBtnLabel()" class="w-full bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-xl px-3 py-2.5">
-                            <option value="180">3 Minutes (Quick Sprint)</option>
-                            <option value="300" selected>5 Minutes (Standard Rush)</option>
-                            <option value="420">7 Minutes (Extended Review)</option>
-                            <option value="600">10 Minutes (Mega Showdown)</option>
+                        <select id="host-duration-select" onchange="hostChangeDuration(this.value)" class="w-full bg-slate-800 border border-slate-600 text-white text-sm font-bold rounded-xl px-3 py-2.5">
+                            <option value="60">1 Minute</option>
+                            <option value="120">2 Minutes</option>
+                            <option value="180">3 Minutes</option>
+                            <option value="240">4 Minutes</option>
+                            <option value="300" selected>5 Minutes</option>
                         </select>
                     </div>
                 </div>
@@ -290,12 +291,49 @@
 
             <!-- HOST LOBBY STAGE -->
             <div id="host-stage-lobby" class="space-y-5">
+                <!-- Quick Mode, Team Count & Timer Selector Bar right in the Lobby -->
+                <div class="bg-slate-900/90 border border-sky-400/30 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-300 mr-1">Play Style:</span>
+                        <button type="button" id="lobby-btn-teams" onclick="hostChangeGameMode('teams')"
+                            class="px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base bg-sky-500 text-slate-950 shadow transition">
+                            ⛄ Teams Mode
+                        </button>
+                        <button type="button" id="lobby-btn-solo" onclick="hostChangeGameMode('solo')"
+                            class="px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base bg-white/10 text-white hover:bg-white/20 transition">
+                            👤 Individual (Solo)
+                        </button>
+                    </div>
+
+                    <div id="lobby-team-count-bar" class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300 mr-1">Teams:</span>
+                        <div class="flex items-center gap-1.5" id="lobby-team-count-pills">
+                            <button type="button" onclick="hostChangeTeamCount(2)" data-tcount="2" class="tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">2</button>
+                            <button type="button" onclick="hostChangeTeamCount(3)" data-tcount="3" class="tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">3</button>
+                            <button type="button" onclick="hostChangeTeamCount(4)" data-tcount="4" class="tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-amber-400 text-slate-950 shadow transition">4</button>
+                            <button type="button" onclick="hostChangeTeamCount(5)" data-tcount="5" class="tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">5</button>
+                            <button type="button" onclick="hostChangeTeamCount(6)" data-tcount="6" class="tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">6</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-300 mr-1">Minutes:</span>
+                        <div class="flex items-center gap-1.5" id="lobby-duration-pills">
+                            <button type="button" onclick="hostChangeDuration(60)" data-dur="60" class="dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">1m</button>
+                            <button type="button" onclick="hostChangeDuration(120)" data-dur="120" class="dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">2m</button>
+                            <button type="button" onclick="hostChangeDuration(180)" data-dur="180" class="dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">3m</button>
+                            <button type="button" onclick="hostChangeDuration(240)" data-dur="240" class="dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition">4m</button>
+                            <button type="button" onclick="hostChangeDuration(300)" data-dur="300" class="dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-emerald-400 text-slate-950 shadow transition">5m</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-between">
-                    <h3 id="host-lobby-heading" class="font-display font-bold text-lg text-white flex items-center gap-2">
-                        <i data-lucide="users" class="w-5 h-5 text-sky-400"></i>
+                    <h3 id="host-lobby-heading" class="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2">
+                        <i data-lucide="users" class="w-6 h-6 text-sky-400"></i>
                         <span>Snowman Squads (Auto-Balanced as Students Join)</span>
                     </h3>
-                    <button id="host-shuffle-btn" onclick="hostShuffleTeams()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition">
+                    <button id="host-shuffle-btn" onclick="hostShuffleTeams()" class="text-sm font-bold px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition">
                         Shuffle Teams
                     </button>
                 </div>
@@ -308,32 +346,32 @@
             <!-- HOST LIVE 5-MINUTE SNOWMAN GALLERY & LEADERBOARD STAGE -->
             <div id="host-stage-live" class="hidden space-y-5">
                 <!-- Giant Countdown Clock & Live Ticker -->
-                <div class="bg-gradient-to-r from-sky-900/90 via-slate-900 to-indigo-900/90 border-2 border-sky-400/40 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
+                <div class="bg-gradient-to-r from-sky-900/90 via-slate-900 to-indigo-900/90 border-2 border-sky-400/40 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
                     <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0 text-2xl">
+                        <div class="w-16 h-16 rounded-2xl bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0 text-3xl">
                             ⏱️
                         </div>
                         <div>
-                            <span class="block text-xs font-extrabold uppercase tracking-widest text-sky-300">Snowman Rush Clock</span>
-                            <span id="host-clock-display" class="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight">05:00</span>
+                            <span class="block text-xs sm:text-sm font-extrabold uppercase tracking-widest text-sky-300">Snowman Rush Clock</span>
+                            <span id="host-clock-display" class="font-display font-bold text-5xl sm:text-6xl text-white tracking-tight">05:00</span>
                         </div>
                     </div>
 
-                    <div id="host-live-ticker" class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center sm:text-right max-w-md w-full">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Live Workshop Feed</span>
-                        <span id="host-ticker-text" class="font-display font-bold text-sm sm:text-base text-amber-300">
+                    <div id="host-live-ticker" class="bg-white/10 border border-white/15 rounded-2xl px-6 py-4 text-center sm:text-right max-w-xl w-full">
+                        <span class="block text-xs font-bold uppercase tracking-wider text-sky-300">Live Workshop Feed</span>
+                        <span id="host-ticker-text" class="font-display font-bold text-base sm:text-xl text-amber-300">
                             Players are solving math &amp; building giant Snowmen!
                         </span>
                     </div>
                 </div>
 
                 <!-- Team Standings Bars (Shown in Teams Mode) -->
-                <div id="host-team-standings-card" class="bg-slate-900/90 border border-white/15 rounded-3xl p-5 space-y-3">
-                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300">
+                <div id="host-team-standings-card" class="bg-slate-900/90 border border-white/15 rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between text-sm sm:text-base font-bold uppercase tracking-wider text-slate-300">
                         <span class="text-sky-300">❄️ Squad Snowflake Totals</span>
                         <span>Most Snowflakes Wins!</span>
                     </div>
-                    <div id="host-live-race-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div id="host-live-race-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <!-- Team score bars -->
                     </div>
                 </div>
@@ -341,12 +379,12 @@
                 <!-- Live Student Snowman Gallery (Top 8 Builders with Live Mini-Snowmen!) -->
                 <div class="bg-slate-900/90 border border-white/15 rounded-3xl p-6 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2">
                             <span>⛄ Live Snowman Village</span>
                         </h3>
-                        <span class="text-xs font-semibold text-sky-300">Watch each student's Snowman grow in real time!</span>
+                        <span class="text-sm font-semibold text-sky-300">Watch each student's Snowman grow in real time!</span>
                     </div>
-                    <div id="host-live-leaderboard" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <div id="host-live-leaderboard" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <!-- Live Snowman cards injected via JS -->
                     </div>
                 </div>
@@ -355,26 +393,26 @@
             <!-- HOST PODIUM STAGE (End of 5-Minute Match) -->
             <div id="host-stage-podium" class="hidden space-y-6">
                 <div class="bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 border-2 border-amber-400/50 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs uppercase tracking-widest">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-amber-400/20 text-amber-300 font-bold text-sm uppercase tracking-widest">
                         <span>🏆 Time's Up! Master Snowman Builders</span>
                     </div>
-                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-white">Winter Champions!</h2>
+                    <h2 class="font-display font-bold text-4xl sm:text-6xl text-white">Winter Champions!</h2>
 
                     <!-- Winning Team Banner -->
-                    <div id="podium-winning-team" class="max-w-lg mx-auto bg-white/10 border border-white/20 rounded-2xl p-5">
+                    <div id="podium-winning-team" class="max-w-xl mx-auto bg-white/10 border border-white/20 rounded-2xl p-6">
                         <!-- Winning team injected via JS -->
                     </div>
 
                     <!-- Top 3 Snowman Builders -->
-                    <div class="max-w-4xl mx-auto text-left space-y-3 pt-2">
-                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sky-300 text-center">Top Snowman Architects</h4>
-                        <div id="podium-mvp-list" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="max-w-5xl mx-auto text-left space-y-4 pt-2">
+                        <h4 class="font-display font-bold text-base sm:text-lg uppercase tracking-wider text-sky-300 text-center">Top Snowman Architects</h4>
+                        <div id="podium-mvp-list" class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                             <!-- Top 3 students with their finished Snowmen -->
                         </div>
                     </div>
 
                     <div class="pt-4">
-                        <button onclick="hostPlayAgainSameRoom()" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-base shadow-lg transition">
+                        <button onclick="hostPlayAgainSameRoom()" class="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-lg sm:text-xl shadow-lg transition">
                             ⛄ Build Again with Same Class!
                         </button>
                     </div>
@@ -385,7 +423,7 @@
         <!-- =============================================================== -->
         <!-- 3. STUDENT INTERACTIVE BUILD-A-SNOWMAN GAME VIEW                -->
         <!-- =============================================================== -->
-        <section id="view-student" class="hidden max-w-4xl mx-auto w-full space-y-4 animate-pop">
+        <section id="view-student" class="hidden max-w-5xl mx-auto w-full space-y-4 animate-pop">
             <!-- Student HUD Bar (Name, Clock, Completed Snowmen, Snowflakes) -->
             <div class="bg-slate-900/85 backdrop-blur-md border border-sky-400/30 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 shadow-lg">
                 <div class="flex items-center space-x-2.5 min-w-0">
@@ -464,22 +502,22 @@
                 <!-- RIGHT: MATH QUESTION OR SNOWMAN PART UNLOCKER -->
                 <div class="md:col-span-7 flex flex-col">
                     <!-- Question Card -->
-                    <div id="stu-stage-question" class="flex-grow bg-white text-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-sky-100 flex flex-col justify-between space-y-4">
+                    <div id="stu-stage-question" class="flex-grow bg-white text-slate-900 rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-sky-100 flex flex-col justify-between space-y-5">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span id="stu-q-num" class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">
+                                <span id="stu-q-num" class="text-sm font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3.5 py-1 rounded-full">
                                     Question #1
                                 </span>
-                                <span id="stu-q-std" class="text-xs font-bold text-slate-500">AL.5.4</span>
+                                <span id="stu-q-std" class="text-sm font-bold text-slate-500">AL.5.4</span>
                             </div>
 
-                            <p id="stu-q-prompt" class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">
+                            <p id="stu-q-prompt" class="font-display font-bold text-lg sm:text-2xl text-slate-900 leading-snug">
                                 Question text...
                             </p>
                         </div>
 
                         <!-- 4 Colorful Multiple Choice Tiles -->
-                        <div id="stu-answer-area" class="space-y-2.5">
+                        <div id="stu-answer-area" class="space-y-3">
                             <!-- Injected via JS -->
                         </div>
                     </div>
@@ -606,29 +644,35 @@
         let currentUser = null;
         let soundEnabled = true;
 
-        // Ambient Falling Snow Setup
-        function initAmbientSnow() {
-            const container = document.getElementById("ambient-snow-layer");
-            if (!container) return;
-            const flakes = ["❄", "❅", "❆", "•"];
-            let html = "";
-            for (let i = 0; i < 26; i++) {
-                const left = Math.random() * 100;
-                const dur = 7 + Math.random() * 9;
-                const delay = -(Math.random() * 12);
-                const size = 10 + Math.random() * 12;
-                html += `<span class="bg-snowflake" style="left:${left}vw; font-size:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;">${flakes[i % flakes.length]}</span>`;
-            }
-            container.innerHTML = html;
-        }
-
-        // Classroom Snowman Squads
-        const TEAMS = [
+        // Classroom Snowman Squads (Supports 2 to 6 Teams!)
+        const ALL_TEAMS = [
             { id: "bells", emoji: "🔔", name: "Jingle Bells", color: "bg-rose-600", border: "border-rose-400", text: "text-rose-300", badge: "bg-rose-500/20 text-rose-200" },
             { id: "snowmen", emoji: "⛄", name: "Frosty Builders", color: "bg-sky-500", border: "border-sky-400", text: "text-sky-300", badge: "bg-sky-500/20 text-sky-200" },
             { id: "elves", emoji: "🧝", name: "North Pole Elves", color: "bg-emerald-600", border: "border-emerald-400", text: "text-emerald-300", badge: "bg-emerald-500/20 text-emerald-200" },
-            { id: "gingerbread", emoji: "🍪", name: "Gingerbread Crew", color: "bg-amber-500", border: "border-amber-400", text: "text-amber-300", badge: "bg-amber-500/20 text-amber-200" }
+            { id: "gingerbread", emoji: "🍪", name: "Gingerbread Crew", color: "bg-amber-500", border: "border-amber-400", text: "text-amber-300", badge: "bg-amber-500/20 text-amber-200" },
+            { id: "reindeer", emoji: "🦌", name: "Dasher's Squad", color: "bg-purple-600", border: "border-purple-400", text: "text-purple-300", badge: "bg-purple-500/20 text-purple-200" },
+            { id: "penguins", emoji: "🐧", name: "Arctic Penguins", color: "bg-cyan-600", border: "border-cyan-400", text: "text-cyan-300", badge: "bg-cyan-500/20 text-cyan-200" }
         ];
+
+        function getActiveTeams() {
+            const count = Math.max(2, Math.min(6, Number(roomData?.teamCount) || 4));
+            return ALL_TEAMS.slice(0, count);
+        }
+
+        function initAmbientSnow() {
+            const container = document.getElementById("ambient-snow-layer");
+            if (!container) return;
+            const flakes = ["❄️", "❅", "❆", "•"];
+            let html = "";
+            for (let i = 0; i < 24; i++) {
+                const left = (i * 4.2) % 100;
+                const dur = 8 + (i % 7) * 2;
+                const delay = -(i % 9);
+                const size = 10 + (i % 4) * 4;
+                html += `<div class="bg-snowflake" style="left:${left}vw; font-size:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;">${flakes[i % flakes.length]}</div>`;
+            }
+            container.innerHTML = html;
+        }
 
         // 8 Buildable Snowman Parts (In sequential build order!)
         const SNOWMAN_PARTS = [
@@ -830,9 +874,10 @@
                         if (existingIdx >= 0) {
                             roomPlayers[existingIdx] = { ...roomPlayers[existingIdx], ...msg.player };
                         } else {
-                            const counts = Object.fromEntries(TEAMS.map((t) => [t.id, 0]));
+                            const activeTeams = getActiveTeams();
+                            const counts = Object.fromEntries(activeTeams.map((t) => [t.id, 0]));
                             roomPlayers.forEach((p) => { if (counts[p.teamId] !== undefined) counts[p.teamId]++; });
-                            const balancedTeam = TEAMS.reduce((best, t) => (counts[t.id] < counts[best.id] ? t : best), TEAMS[0]).id;
+                            const balancedTeam = activeTeams.reduce((best, t) => (counts[t.id] < counts[best.id] ? t : best), activeTeams[0]).id;
                             roomPlayers.push({ ...msg.player, teamId: balancedTeam });
                         }
                         updateHostUI();
@@ -1243,8 +1288,8 @@
         };
 
         window.updateStartBtnLabel = function () {
-            const secs = parseInt(document.getElementById("host-duration-select").value, 10) || 300;
-            const mins = Math.round(secs / 60);
+            const secs = parseInt(document.getElementById("host-duration-select")?.value, 10) || (roomData?.durationSeconds) || 300;
+            const mins = Math.max(1, Math.round(secs / 60));
             const btn = document.getElementById("host-start-btn");
             if (btn) {
                 btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Start ${mins}-Min Rush</span>`;
@@ -1252,9 +1297,29 @@
             }
         };
 
+        window.hostChangeDuration = async function (seconds) {
+            const secs = Math.max(60, Math.min(300, parseInt(seconds, 10) || 300));
+            const durSelect = document.getElementById("host-duration-select");
+            if (durSelect) durSelect.value = String(secs);
+            if (roomData) {
+                roomData.durationSeconds = secs;
+                updateHostUI();
+                broadcastLocalRoomState();
+                if (db && roomPin) {
+                    await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin), {
+                        durationSeconds: secs
+                    });
+                }
+            }
+            updateStartBtnLabel();
+            showToast(`Timer set to ${Math.round(secs / 60)} minute${secs === 60 ? "" : "s"}!`);
+        };
+
         window.hostChangeGameMode = async function (mode) {
             if (!roomData) return;
             roomData.gameMode = mode;
+            const modeSelect = document.getElementById("host-game-mode");
+            if (modeSelect) modeSelect.value = mode;
             updateHostUI();
             broadcastLocalRoomState();
             if (db && roomPin) {
@@ -1262,6 +1327,41 @@
                     gameMode: mode
                 });
             }
+            showToast(mode === "solo" ? "Switched to Individual Solo Mode!" : `Switched to ${getActiveTeams().length} Teams Mode!`);
+        };
+
+        window.hostChangeTeamCount = async function (newCount) {
+            if (!roomData) return;
+            const count = Math.max(2, Math.min(6, parseInt(newCount, 10) || 4));
+            roomData.gameMode = "teams";
+            roomData.teamCount = count;
+
+            const modeSelect = document.getElementById("host-game-mode");
+            if (modeSelect) modeSelect.value = "teams";
+            const countSelect = document.getElementById("host-team-count");
+            if (countSelect) countSelect.value = String(count);
+
+            // Re-balance all currently joined players evenly across the new number of teams
+            const activeTeams = getActiveTeams();
+            for (let i = 0; i < roomPlayers.length; i++) {
+                const assigned = activeTeams[i % activeTeams.length];
+                roomPlayers[i].teamId = assigned.id;
+                if (db && roomPin) {
+                    await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", roomPlayers[i].id), {
+                        teamId: assigned.id
+                    });
+                }
+            }
+
+            updateHostUI();
+            broadcastLocalRoomState();
+            if (db && roomPin) {
+                await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin), {
+                    gameMode: "teams",
+                    teamCount: count
+                });
+            }
+            showToast(`Updated to ${count} Teams (players auto-balanced)!`);
         };
 
         function renderHostStandardsChecklist() {
@@ -1303,6 +1403,7 @@
                 generatedPin = String(randInt(1000, 9999));
             }
             const selectedMode = document.getElementById("host-game-mode")?.value || "teams";
+            const selectedTeamCount = parseInt(document.getElementById("host-team-count")?.value, 10) || 4;
             const selectedDuration = parseInt(document.getElementById("host-duration-select")?.value, 10) || 300;
 
             roomPin = generatedPin;
@@ -1312,6 +1413,7 @@
                 pin: roomPin,
                 phase: "lobby",
                 gameMode: selectedMode,
+                teamCount: selectedTeamCount,
                 durationSeconds: selectedDuration,
                 endTimeMs: null,
                 activeStandards: standardsBank.filter((s) => s.active),
@@ -1356,9 +1458,10 @@
         };
 
         window.hostShuffleTeams = async function () {
+            const activeTeams = getActiveTeams();
             const shuffled = shuffleArray(roomPlayers);
             for (let i = 0; i < shuffled.length; i++) {
-                const team = TEAMS[i % TEAMS.length];
+                const team = activeTeams[i % activeTeams.length];
                 shuffled[i].teamId = team.id;
                 if (db && roomPin) {
                     await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", shuffled[i].id), {
@@ -1368,7 +1471,7 @@
             }
             updateHostUI();
             broadcastLocalRoomState();
-            showToast("Snowman Squads shuffled!");
+            showToast(`Snowman Squads shuffled across ${activeTeams.length} teams!`);
         };
 
         function startHostCountdownLoop() {
@@ -1394,10 +1497,12 @@
             }
             const durationSec = parseInt(document.getElementById("host-duration-select").value, 10) || 300;
             const gameMode = document.getElementById("host-game-mode").value || "teams";
+            const teamCount = parseInt(document.getElementById("host-team-count")?.value, 10) || roomData.teamCount || 4;
             const endTimeMs = Date.now() + durationSec * 1000;
 
             roomData.phase = "live";
             roomData.gameMode = gameMode;
+            roomData.teamCount = teamCount;
             roomData.durationSeconds = durationSec;
             roomData.endTimeMs = endTimeMs;
             roomData.activeStandards = activeStds;
@@ -1412,6 +1517,7 @@
                 await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin), {
                     phase: "live",
                     gameMode,
+                    teamCount,
                     durationSeconds: durationSec,
                     endTimeMs,
                     activeStandards: activeStds
@@ -1461,8 +1567,41 @@
             document.getElementById("host-player-count").textContent = roomPlayers.length;
 
             const isSolo = roomData.gameMode === "solo";
+            const activeTeams = getActiveTeams();
             const modePill = document.getElementById("host-mode-pill");
-            if (modePill) modePill.textContent = isSolo ? "Individual Solo Mode" : "4 Teams Mode";
+            if (modePill) modePill.textContent = isSolo ? "Individual Solo Mode" : `${activeTeams.length} Teams Mode`;
+
+            // Sync lobby quick-toggle buttons & team count pills
+            const btnTeams = document.getElementById("lobby-btn-teams");
+            const btnSolo = document.getElementById("lobby-btn-solo");
+            const teamCountBar = document.getElementById("lobby-team-count-bar");
+            const drawerTeamBox = document.getElementById("drawer-team-count-box");
+            if (btnTeams && btnSolo) {
+                btnTeams.className = !isSolo
+                    ? "px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base bg-sky-500 text-slate-950 shadow transition"
+                    : "px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base bg-white/10 text-white hover:bg-white/20 transition";
+                btnSolo.className = isSolo
+                    ? "px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base bg-amber-400 text-slate-950 shadow transition"
+                    : "px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base bg-white/10 text-white hover:bg-white/20 transition";
+            }
+            if (teamCountBar) teamCountBar.classList.toggle("hidden", isSolo);
+            if (drawerTeamBox) drawerTeamBox.classList.toggle("hidden", isSolo);
+
+            document.querySelectorAll(".tcount-pill").forEach((pill) => {
+                const pillVal = Number(pill.dataset.tcount);
+                pill.className = pillVal === activeTeams.length
+                    ? "tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-amber-400 text-slate-950 shadow transition"
+                    : "tcount-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition";
+            });
+
+            const currentDur = Number(roomData.durationSeconds) || 300;
+            document.querySelectorAll(".dur-pill").forEach((pill) => {
+                const pillDur = Number(pill.dataset.dur);
+                pill.className = pillDur === currentDur
+                    ? "dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-emerald-400 text-slate-950 shadow transition"
+                    : "dur-pill w-10 h-10 rounded-xl font-display font-bold text-base bg-white/10 text-white hover:bg-white/20 transition";
+            });
+            updateStartBtnLabel();
 
             const phaseBadge = document.getElementById("host-phase-badge");
             const startBtn = document.getElementById("host-start-btn");
@@ -1484,42 +1623,51 @@
                 const shuffleBtn = document.getElementById("host-shuffle-btn");
                 if (heading) {
                     heading.innerHTML = isSolo
-                        ? `<i data-lucide="user-check" class="w-5 h-5 text-sky-400"></i><span>Joined Snowman Builders (Individual Free-For-All)</span>`
-                        : `<i data-lucide="users" class="w-5 h-5 text-sky-400"></i><span>Snowman Squads (Auto-Balanced as Students Join)</span>`;
+                        ? `<i data-lucide="user-check" class="w-6 h-6 text-sky-400"></i><span>Joined Snowman Builders (Individual Free-For-All)</span>`
+                        : `<i data-lucide="users" class="w-6 h-6 text-sky-400"></i><span>${activeTeams.length} Snowman Squads (Auto-Balanced as Students Join)</span>`;
                 }
                 if (shuffleBtn) shuffleBtn.classList.toggle("hidden", isSolo);
 
                 const teamsGrid = document.getElementById("host-teams-grid");
                 if (isSolo) {
-                    teamsGrid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3";
+                    teamsGrid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5";
                     teamsGrid.innerHTML = roomPlayers.length === 0
-                        ? `<div class="col-span-full bg-slate-900/80 border border-white/10 rounded-3xl p-8 text-center text-sm text-slate-400">Waiting for students to sign in with PIN <strong>${escapeHtml(roomPin)}</strong>...</div>`
+                        ? `<div class="col-span-full bg-slate-900/80 border border-white/10 rounded-3xl p-8 text-center text-base sm:text-lg text-slate-300">Waiting for students to sign in with PIN <strong class="text-amber-300">${escapeHtml(roomPin)}</strong>...</div>`
                         : roomPlayers.map((m) => `
-                            <div class="bg-slate-900/90 border border-sky-400/30 rounded-2xl p-3.5 flex items-center justify-between shadow">
-                                <span class="font-display font-bold text-sm text-white truncate">⛄ ${escapeHtml(m.name)}</span>
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            <div class="bg-slate-900/90 border border-sky-400/30 rounded-2xl p-4 flex items-center justify-between shadow">
+                                <span class="font-display font-bold text-base sm:text-lg text-white truncate">⛄ ${escapeHtml(m.name)}</span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
                             </div>
                         `).join("");
                 } else {
-                    teamsGrid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
-                    teamsGrid.innerHTML = TEAMS.map((team) => {
+                    const gridCols = activeTeams.length === 2
+                        ? "grid-cols-1 sm:grid-cols-2"
+                        : activeTeams.length === 3
+                            ? "grid-cols-1 sm:grid-cols-3"
+                            : activeTeams.length === 5
+                                ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-5"
+                                : activeTeams.length === 6
+                                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                                    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+                    teamsGrid.className = `grid ${gridCols} gap-4`;
+                    teamsGrid.innerHTML = activeTeams.map((team) => {
                         const members = roomPlayers.filter((p) => p.teamId === team.id);
                         return `
                             <div class="bg-slate-900/90 border-2 ${team.border} rounded-3xl p-4 space-y-3 shadow-lg">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-display font-bold text-base text-white flex items-center gap-1.5">
+                                    <span class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-1.5">
                                         <span>${team.emoji}</span>
                                         <span>${escapeHtml(team.name)}</span>
                                     </span>
-                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${team.badge}">${members.length}</span>
+                                    <span class="text-sm font-bold px-3 py-0.5 rounded-full ${team.badge}">${members.length}</span>
                                 </div>
-                                <div class="space-y-1.5 min-h-[90px]">
+                                <div class="space-y-2 min-h-[100px]">
                                     ${members.length === 0
-                                        ? `<p class="text-xs text-slate-500 italic">Waiting for builders...</p>`
+                                        ? `<p class="text-sm text-slate-400 italic">Waiting for builders...</p>`
                                         : members.map((m) => `
-                                            <div class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-white flex items-center justify-between">
+                                            <div class="px-3.5 py-2 rounded-xl bg-white/10 text-sm sm:text-base font-bold text-white flex items-center justify-between">
                                                 <span>${escapeHtml(m.name)}</span>
-                                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                                             </div>
                                         `).join("")
                                     }
@@ -1549,7 +1697,9 @@
 
                 if (!isSolo) {
                     const raceBars = document.getElementById("host-live-race-bars");
-                    const teamTotals = TEAMS.map((team) => {
+                    const barCols = activeTeams.length <= 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+                    raceBars.className = `grid ${barCols} gap-3.5`;
+                    const teamTotals = activeTeams.map((team) => {
                         const members = roomPlayers.filter((p) => p.teamId === team.id);
                         const totalFlakes = members.reduce((sum, m) => sum + (m.score || 0), 0);
                         return { ...team, totalFlakes, count: members.length };
@@ -1559,15 +1709,15 @@
                     raceBars.innerHTML = teamTotals.map((t) => {
                         const pct = Math.min(100, Math.round((t.totalFlakes / topTeamFlakes) * 100));
                         return `
-                            <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-3 space-y-1.5">
-                                <div class="flex items-center justify-between text-xs font-bold">
-                                    <span class="text-white flex items-center gap-1">
+                            <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between text-sm sm:text-base font-bold">
+                                    <span class="text-white flex items-center gap-1.5">
                                         <span>${t.emoji}</span>
                                         <span>${escapeHtml(t.name)}</span>
                                     </span>
                                     <span class="text-amber-300">${t.totalFlakes.toLocaleString()} ❄️</span>
                                 </div>
-                                <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden">
+                                <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden">
                                     <div class="h-full ${t.color} transition-all duration-500 rounded-full" style="width: ${Math.max(6, pct)}%"></div>
                                 </div>
                             </div>
@@ -1579,24 +1729,24 @@
                 const sortedPlayers = [...roomPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 8);
                 const lbEl = document.getElementById("host-live-leaderboard");
                 lbEl.innerHTML = sortedPlayers.length === 0
-                    ? `<p class="text-xs text-slate-400 col-span-full text-center py-6">Waiting for students to attach their first snowball...</p>`
+                    ? `<p class="text-sm sm:text-base text-slate-300 col-span-full text-center py-6">Waiting for students to attach their first snowball...</p>`
                     : sortedPlayers.map((p, idx) => {
-                        const teamObj = TEAMS.find((t) => t.id === p.teamId) || TEAMS[0];
+                        const teamObj = ALL_TEAMS.find((t) => t.id === p.teamId) || ALL_TEAMS[0];
                         const parts = p.snowmanParts || 0;
                         const completed = p.completedSnowmen || 0;
                         return `
-                            <div class="bg-gradient-to-b from-sky-900/80 to-slate-800/95 border ${idx === 0 ? "border-amber-400" : "border-white/15"} rounded-2xl p-3 text-center flex flex-col justify-between shadow-lg">
-                                <div class="flex items-center justify-between text-[11px] font-bold">
-                                    <span class="px-2 py-0.5 rounded-lg ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-white/10 text-white"}">#${idx + 1}</span>
+                            <div class="bg-gradient-to-b from-sky-900/80 to-slate-800/95 border ${idx === 0 ? "border-amber-400" : "border-white/15"} rounded-2xl p-3.5 text-center flex flex-col justify-between shadow-lg">
+                                <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                                    <span class="px-2.5 py-0.5 rounded-lg ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-white/10 text-white"}">#${idx + 1}</span>
                                     <span class="text-sky-300">${completed > 0 ? `${completed}x ⛄` : `${parts}/8`}</span>
                                 </div>
                                 <div class="my-1 flex justify-center">
                                     ${renderSnowmanSVG(parts, "w-24 h-28")}
                                 </div>
                                 <div>
-                                    <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(p.name)}</div>
-                                    <div class="text-[11px] text-slate-300 truncate">${isSolo ? `${p.solved || 0} solved` : `${teamObj.emoji} ${teamObj.name}`}</div>
-                                    <div class="font-display font-bold text-sm text-amber-300 mt-0.5">${(p.score || 0).toLocaleString()} ❄️</div>
+                                    <div class="font-display font-bold text-base sm:text-lg text-white truncate">${escapeHtml(p.name)}</div>
+                                    <div class="text-xs sm:text-sm text-slate-300 truncate">${isSolo ? `${p.solved || 0} solved` : `${teamObj.emoji} ${teamObj.name}`}</div>
+                                    <div class="font-display font-bold text-base text-amber-300 mt-0.5">${(p.score || 0).toLocaleString()} ❄️</div>
                                 </div>
                             </div>
                         `;
@@ -1615,7 +1765,7 @@
                 winTeamBanner.classList.toggle("hidden", isSolo);
 
                 if (!isSolo) {
-                    const teamStandings = TEAMS.map((team) => {
+                    const teamStandings = activeTeams.map((team) => {
                         const members = roomPlayers.filter((p) => p.teamId === team.id);
                         const total = members.reduce((s, m) => s + (m.score || 0), 0);
                         return { ...team, total, count: members.length };
@@ -1623,20 +1773,20 @@
 
                     const winner = teamStandings[0];
                     winTeamBanner.innerHTML = `
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">1st Place Snowman Squad</span>
-                        <div class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">${winner.emoji} ${escapeHtml(winner.name)}</div>
-                        <div class="text-sm text-sky-200 mt-1">Total Snowflakes: <strong>${winner.total.toLocaleString()} ❄️</strong></div>
+                        <span class="text-sm font-bold uppercase tracking-wider text-amber-300">1st Place Snowman Squad</span>
+                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mt-1">${winner.emoji} ${escapeHtml(winner.name)}</div>
+                        <div class="text-base sm:text-lg text-sky-200 mt-1">Total Snowflakes: <strong>${winner.total.toLocaleString()} ❄️</strong></div>
                     `;
                 }
 
                 const topPlayers = [...roomPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
                 document.getElementById("podium-mvp-list").innerHTML = topPlayers.map((p, idx) => `
                     <div class="bg-white/10 border border-white/15 rounded-2xl p-4 text-center space-y-1">
-                        <div class="text-xs font-extrabold text-amber-400">#${idx + 1} Master Builder</div>
+                        <div class="text-sm font-extrabold text-amber-400">#${idx + 1} Master Builder</div>
                         <div class="flex justify-center">${renderSnowmanSVG(Math.max(3, p.snowmanParts || 8), "w-24 h-28")}</div>
-                        <div class="font-display font-bold text-lg text-white">${escapeHtml(p.name)}</div>
-                        <div class="text-xs text-sky-200">${p.completedSnowmen || 0} Snowmen Completed</div>
-                        <div class="text-sm font-bold text-amber-300">${(p.score || 0).toLocaleString()} ❄️</div>
+                        <div class="font-display font-bold text-xl text-white">${escapeHtml(p.name)}</div>
+                        <div class="text-sm text-sky-200">${p.completedSnowmen || 0} Snowmen Completed</div>
+                        <div class="text-base font-bold text-amber-300">${(p.score || 0).toLocaleString()} ❄️</div>
                     </div>
                 `).join("");
             }
@@ -1658,7 +1808,7 @@
 
         function updateStudentHeaderBadge() {
             const isSolo = roomData && roomData.gameMode === "solo";
-            const teamObj = TEAMS.find((t) => t.id === myTeamId) || TEAMS[0];
+            const teamObj = ALL_TEAMS.find((t) => t.id === myTeamId) || ALL_TEAMS[0];
             document.getElementById("stu-name-badge").textContent = myStudentName;
             if (isSolo) {
                 document.getElementById("stu-team-badge").textContent = "Solo Snowman Builder";
@@ -1761,7 +1911,7 @@
                                 player: {
                                     id: myStudentId,
                                     name: nameVal,
-                                    teamId: TEAMS[0].id,
+                                    teamId: ALL_TEAMS[0].id,
                                     score: 0,
                                     streak: 0,
                                     solved: 0,
@@ -1780,9 +1930,9 @@
 
                     roomPin = pinVal;
                     myStudentName = nameVal;
-                    myTeamId = TEAMS[0].id;
+                    myTeamId = ALL_TEAMS[0].id;
                     if (!roomData) {
-                        roomData = { pin: pinVal, phase: "lobby", gameMode: "teams" };
+                        roomData = { pin: pinVal, phase: "lobby", gameMode: "teams", teamCount: 4 };
                     }
                     updateStudentHeaderBadge();
                     switchRole("student");
@@ -1808,14 +1958,15 @@
 
                 roomData = roomSnap.data();
 
+                const activeTeams = getActiveTeams();
                 const playersCol = collection(db, "artifacts", appId, "public", "data", "arena_rooms", pinVal, "players");
                 const existingSnap = await getDocs(playersCol);
-                const counts = Object.fromEntries(TEAMS.map((t) => [t.id, 0]));
+                const counts = Object.fromEntries(activeTeams.map((t) => [t.id, 0]));
                 let alreadyAssignedTeam = null;
 
                 existingSnap.forEach((d) => {
                     const p = d.data();
-                    if (d.id === myStudentId && p.teamId) {
+                    if (d.id === myStudentId && p.teamId && counts[p.teamId] !== undefined) {
                         alreadyAssignedTeam = p.teamId;
                     } else if (p.teamId && counts[p.teamId] !== undefined) {
                         counts[p.teamId]++;
@@ -1824,7 +1975,7 @@
 
                 let assignedTeamId = alreadyAssignedTeam;
                 if (!assignedTeamId) {
-                    assignedTeamId = TEAMS.reduce((best, t) => (counts[t.id] < counts[best.id] ? t : best), TEAMS[0]).id;
+                    assignedTeamId = activeTeams.reduce((best, t) => (counts[t.id] < counts[best.id] ? t : best), activeTeams[0]).id;
                 }
 
                 roomPin = pinVal;
@@ -2071,8 +2222,8 @@
 
                 document.getElementById("stu-answer-area").innerHTML = myCurrentQuestion.options.map((opt, idx) => `
                     <button type="button" data-choice="${escapeHtml(opt)}" onclick="submitSelfPacedAnswer(this.dataset.choice)"
-                        class="answer-tile w-full p-3.5 sm:p-4 rounded-2xl ${tileColors[idx % 4]} hover:text-white border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition">
-                        <span class="w-9 h-9 rounded-xl ${badgeColors[idx % 4]} text-white font-display font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                        class="answer-tile w-full p-4 sm:p-5 rounded-2xl ${tileColors[idx % 4]} hover:text-white border-2 text-left font-bold text-base sm:text-lg flex items-center gap-3.5 transition">
+                        <span class="w-10 h-10 rounded-xl ${badgeColors[idx % 4]} text-white font-display font-bold text-base flex items-center justify-center shrink-0 shadow-sm">
                             ${letters[idx]}
                         </span>
                         <span>${escapeHtml(opt)}</span>
