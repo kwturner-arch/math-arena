@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Arena Live — Self-Paced Blooket-Style Classroom Showdown</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js for classroom sound effects (no external URLs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .answer-tile {
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .answer-tile:active {
+            transform: scale(0.97);
+        }
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: floatIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes chestWiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-4deg) scale(1.05); }
+            75% { transform: rotate(4deg) scale(1.05); }
+        }
+        .chest-wiggle:hover {
+            animation: chestWiggle 0.4s ease-in-out infinite;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            width: 10px;
+            height: 14px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall 2.4s linear forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-white/10 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 p-2 rounded-xl shadow-lg">
+                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white leading-none">
+                        Math Arena Live
+                    </h1>
+                    <p class="text-[11px] text-indigo-300 font-medium mt-0.5">Santa's Workshop Rush • Grade 5 Spiral Review</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Game Sound Effects"
+                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition">
+                    <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <span id="connection-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/10 text-emerald-300 border border-white/10">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="connection-text">Ready</span>
+                </span>
+                <button onclick="promptHostPin()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 transition" title="Teacher Projector Host">
+                    <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+                    <span>Teacher Host</span>
+                </button>
+                <button onclick="switchRole('landing')" class="text-xs font-semibold px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                    Home
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+
+        <!-- =============================================================== -->
+        <!-- 1. STUDENT SIGN-IN SCREEN                                       -->
+        <!-- =============================================================== -->
+        <section id="view-landing" class="max-w-lg mx-auto w-full space-y-6 animate-pop">
+            <div class="text-center space-y-2.5">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+                    5-Minute Math Rush
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white tracking-tight">
+                    Join the Math Arena!
+                </h2>
+                <p class="text-slate-300 text-xs sm:text-sm max-w-md mx-auto">
+                    Answer questions at your own pace, open Mystery Chests, and upgrade your Workshop to win!
+                </p>
+            </div>
+
+            <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Student Sign In</h3>
+                        <p class="text-xs text-slate-500">Enter the 4-digit Game PIN and your first name</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">4-Digit Game PIN</label>
+                        <input type="text" id="join-pin-input" maxlength="4" inputmode="numeric" placeholder="e.g., 4821"
+                            oninput="handlePinQuickAccess(this.value)"
+                            onkeydown="if(event.key === 'Enter') joinGameAsStudent()"
+                            class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-300 rounded-2xl text-center text-2xl sm:text-3xl font-display font-extrabold tracking-widest text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your First Name</label>
+                        <input type="text" id="join-name-input" maxlength="20" placeholder="Enter your first name..."
+                            onkeydown="if(event.key === 'Enter') joinGameAsStudent()"
+                            class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-300 rounded-2xl text-base font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                    </div>
+                    <div id="join-error-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 text-center"></div>
+                    <button id="join-submit-btn" onclick="joinGameAsStudent()" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-indigo-600/30 transition active:scale-[0.99]">
+                        Enter Arena →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 2. TEACHER PROJECTOR HOST VIEW (LOBBY, LIVE LEADERBOARD, PODIUM)-->
+        <!-- =============================================================== -->
+        <section id="view-host" class="hidden space-y-6 animate-pop">
+            <!-- Cloud Warning Banner -->
+            <div id="host-cloud-warning" class="hidden bg-rose-950/90 border-2 border-rose-500/70 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-100 shadow-lg">
+                <div class="flex items-start gap-3">
+                    <i data-lucide="wifi-off" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                    <div class="text-xs sm:text-sm">
+                        <strong class="text-white block">Multi-Device Sync Not Connected Yet</strong>
+                        <span>Click Cloud Setup if student Chromebooks aren't appearing.</span>
+                    </div>
+                </div>
+                <button onclick="openCloudSetupModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
+                    Cloud Setup
+                </button>
+            </div>
+
+            <!-- Host Top Control Bar -->
+            <div class="bg-slate-900/90 border border-white/15 rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="bg-white text-slate-950 px-5 py-2.5 rounded-2xl shadow-inner text-center">
+                        <span class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Join Game PIN</span>
+                        <span id="host-pin-display" class="font-display font-extrabold text-3xl sm:text-4xl tracking-widest text-indigo-700">----</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="host-phase-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                Waiting in Lobby
+                            </span>
+                            <span class="text-xs font-semibold text-slate-300">
+                                <strong id="host-player-count" class="text-white">0</strong> Joined
+                            </span>
+                            <span id="host-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                                4 Teams Mode
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+                            Students enter PIN <strong id="host-pin-inline" class="text-amber-300">----</strong> and race to collect the most Workshop Gold!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="toggleHostStandardsDrawer()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
+                        <span>Game Settings &amp; Standards</span>
+                    </button>
+                    <button id="host-start-btn" onclick="hostStartMatch()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-sm shadow-lg transition">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>Start 5-Min Rush</span>
+                    </button>
+                    <button id="host-end-btn" onclick="hostEndMatchNow()" class="hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xs shadow-lg transition">
+                        <i data-lucide="flag" class="w-4 h-4"></i>
+                        <span>End Match Now</span>
+                    </button>
+                    <button onclick="hostCreateNewSession()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30 transition">
+                        New Room
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Game Settings & Standards Configurator -->
+            <div id="host-standards-drawer" class="hidden bg-slate-900 border border-indigo-400/30 rounded-3xl p-6 space-y-5 shadow-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-white/10 pb-4">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white">Game Mode &amp; Timer</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Choose Teams or Solo Free-For-All and set the game clock.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Competition Mode</label>
+                        <select id="host-game-mode" onchange="hostChangeGameMode(this.value)" class="w-full bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-xl px-3 py-2.5">
+                            <option value="teams" selected>4 Teams (Auto-Balanced)</option>
+                            <option value="solo">Individual Free-For-All</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Match Timer</label>
+                        <select id="host-duration-select" onchange="updateStartBtnLabel()" class="w-full bg-slate-800 border border-slate-600 text-white text-xs font-bold rounded-xl px-3 py-2.5">
+                            <option value="180">3 Minutes (Quick Sprint)</option>
+                            <option value="300" selected>5 Minutes (Standard Rush)</option>
+                            <option value="420">7 Minutes (Extended Review)</option>
+                            <option value="600">10 Minutes (Mega Showdown)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-sm text-white mb-2.5">Active Cumulative Standards Pool</h4>
+                    <div id="host-standards-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Add New Standard Input -->
+                <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                    <input type="text" id="host-new-std-input" placeholder="Add new Alabama standard (e.g., AL.5.9 • Add & Subtract Fractions with Unlike Denominators)..."
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); hostAddStandard(); }"
+                        class="flex-grow px-4 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <button onclick="hostAddStandard()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
+                        + Add to Pool
+                    </button>
+                </div>
+            </div>
+
+            <!-- HOST LOBBY STAGE -->
+            <div id="host-stage-lobby" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h3 id="host-lobby-heading" class="font-display font-bold text-lg text-white flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                        <span>Classroom Teams (Auto-Balanced as Students Join)</span>
+                    </h3>
+                    <button id="host-shuffle-btn" onclick="hostShuffleTeams()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-200 transition">
+                        Shuffle Teams
+                    </button>
+                </div>
+
+                <div id="host-teams-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Team or Solo Roster Cards -->
+                </div>
+            </div>
+
+            <!-- HOST LIVE 5-MINUTE RACE & LEADERBOARD STAGE (Projected on Board) -->
+            <div id="host-stage-live" class="hidden space-y-6">
+                <!-- Giant Countdown Clock & Live Ticker -->
+                <div class="bg-gradient-to-r from-indigo-900/90 via-slate-900 to-indigo-900/90 border-2 border-amber-400/40 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
+                            <i data-lucide="timer" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-extrabold uppercase tracking-widest text-amber-300">Time Remaining</span>
+                            <span id="host-clock-display" class="font-display font-extrabold text-4xl sm:text-5xl text-white tracking-tight">05:00</span>
+                        </div>
+                    </div>
+
+                    <div id="host-live-ticker" class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center sm:text-right max-w-md w-full">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-300">Live Arena Feed</span>
+                        <span id="host-ticker-text" class="font-display font-bold text-sm sm:text-base text-amber-300">
+                            Students are solving problems &amp; opening Mystery Chests!
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Team Race Bars (Shown in Teams Mode) -->
+                <div id="host-team-standings-card" class="bg-slate-900/90 border border-white/10 rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
+                        <span class="text-amber-300">🛷 North Pole Sleigh Race • Live Team Totals</span>
+                        <span>Most Team Gold Wins!</span>
+                    </div>
+                    <div id="host-live-race-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Team score bars -->
+                    </div>
+                </div>
+
+                <!-- Live Individual Leaderboard (Top 8 Players) -->
+                <div class="bg-slate-900/90 border border-white/10 rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-extrabold text-lg text-white flex items-center gap-2">
+                            <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                            <span>Live Student Leaderboard</span>
+                        </h3>
+                        <span class="text-xs font-semibold text-slate-400">Updates automatically as students earn gold</span>
+                    </div>
+                    <div id="host-live-leaderboard" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Top players injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOST PODIUM STAGE (End of 5-Minute Match) -->
+            <div id="host-stage-podium" class="hidden space-y-6">
+                <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 border border-amber-400/40 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs uppercase tracking-widest">
+                        <i data-lucide="crown" class="w-4 h-4"></i>
+                        <span>Time's Up! Final Standings</span>
+                    </div>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Arena Champions!</h2>
+
+                    <!-- Winning Team Banner (Hidden in Solo Mode) -->
+                    <div id="podium-winning-team" class="max-w-lg mx-auto bg-white/10 border border-white/20 rounded-2xl p-5">
+                        <!-- Winning team injected via JS -->
+                    </div>
+
+                    <!-- Top 3 Individual Winners -->
+                    <div class="max-w-3xl mx-auto text-left space-y-3 pt-2">
+                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-indigo-300 text-center">Top Gold Collectors</h4>
+                        <div id="podium-mvp-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- Top 3 students -->
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button onclick="hostPlayAgainSameRoom()" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-base shadow-lg transition">
+                            Play Another Round with Same Class!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 3. STUDENT SELF-PACED BLOOKET-STYLE GAME CONTROLLER             -->
+        <!-- =============================================================== -->
+        <section id="view-student" class="hidden max-w-xl mx-auto w-full space-y-4 animate-pop">
+            <!-- Student HUD Header (Score, Timer, Multiplier, Streak) -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                    <div id="stu-team-dot" class="w-3.5 h-3.5 rounded-full bg-indigo-400 shrink-0"></div>
+                    <div class="truncate">
+                        <div class="flex items-center gap-1.5">
+                            <span id="stu-name-badge" class="font-display font-bold text-sm text-white truncate">Student</span>
+                            <span id="stu-streak-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40 shrink-0">
+                                🔥 2x
+                            </span>
+                        </div>
+                        <div id="stu-team-badge" class="text-[11px] text-indigo-200 font-medium truncate">Team</div>
+                    </div>
+                </div>
+
+                <!-- Live Match Clock Pill -->
+                <div id="stu-clock-pill" class="hidden px-3 py-1 rounded-xl bg-slate-950/70 border border-white/15 text-center shrink-0">
+                    <span class="block text-[9px] font-bold uppercase text-slate-400">Time</span>
+                    <span id="stu-clock-display" class="font-display font-extrabold text-sm text-white">05:00</span>
+                </div>
+
+                <div class="text-right shrink-0">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                        Gold (<span id="stu-mult-badge" class="text-emerald-300">1x</span>)
+                    </div>
+                    <div id="stu-score-display" class="font-display font-extrabold text-lg sm:text-xl text-amber-400">0</div>
+                </div>
+            </div>
+
+            <!-- Student Waiting Lobby -->
+            <div id="stu-stage-lobby" class="bg-white text-slate-900 rounded-3xl p-8 text-center space-y-4 shadow-2xl">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto animate-bounce">
+                    <i data-lucide="rocket" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-2xl text-slate-900">You're In!</h3>
+                <p class="text-sm text-slate-600">
+                    Get ready! As soon as your teacher starts the timer, solve math questions at your own speed and open Mystery Chests to collect the most Gold!
+                </p>
+                <div id="stu-lobby-team-card" class="p-4 rounded-2xl bg-slate-100 font-bold text-sm text-slate-800">
+                    Ready to Race!
+                </div>
+            </div>
+
+            <!-- Student Active Self-Paced Question View -->
+            <div id="stu-stage-question" class="hidden bg-white text-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <span id="stu-q-num" class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                        Question #1
+                    </span>
+                    <span id="stu-q-std" class="text-xs font-bold text-slate-500">AL.5.4</span>
+                </div>
+
+                <p id="stu-q-prompt" class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">
+                    Question text...
+                </p>
+
+                <!-- 4 Colorful Multiple Choice Tiles -->
+                <div id="stu-answer-area" class="space-y-2.5">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- Student Mystery Chest / Wrong Answer Instant Feedback View (Self-Paced!) -->
+            <div id="stu-stage-chest" class="hidden bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4">
+                <!-- Dynamic Chest Picker or Quick Retry injected via JS -->
+            </div>
+
+            <!-- Student End of Game Summary -->
+            <div id="stu-stage-podium" class="hidden bg-white text-slate-900 rounded-3xl p-8 text-center space-y-4 shadow-2xl">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="award" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-2xl text-slate-900">Time's Up!</h3>
+                <p id="stu-final-summary" class="text-sm text-slate-600">
+                    Awesome hustle! Look up at the projector to see the final winners.
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                        <span class="block text-[11px] font-bold uppercase text-amber-700">Total Gold</span>
+                        <span id="stu-final-score" class="font-display font-extrabold text-2xl text-amber-900">0</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <span class="block text-[11px] font-bold uppercase text-indigo-600">Questions Solved</span>
+                        <span id="stu-final-solved" class="font-display font-extrabold text-2xl text-indigo-900">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Teacher PIN Modal -->
+    <div id="host-pin-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
+                    <h3 class="font-display font-bold text-base">Teacher Host Verification</h3>
+                </div>
+                <button onclick="closeHostPinModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600">Enter your 4-digit Teacher PIN to launch the classroom projector host.</p>
+                <input type="password" id="host-pin-input" maxlength="8" inputmode="numeric" placeholder="Enter PIN..."
+                    onkeydown="if(event.key === 'Enter'){ event.preventDefault(); verifyHostPin(); }"
+                    class="w-full px-4 py-3 bg-slate-100 border-2 border-slate-300 rounded-2xl text-center text-xl font-mono font-bold tracking-widest focus:outline-none focus:border-indigo-600">
+                <p id="host-pin-error" class="hidden text-xs font-bold text-rose-600 text-center">Incorrect PIN. Try again.</p>
+                <div class="flex justify-end gap-2">
+                    <button onclick="closeHostPinModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button onclick="verifyHostPin()" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">Launch Host</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- One-Time Cloud Config Paste Modal (Teacher Only) -->
+    <div id="cloud-setup-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="cloud" class="w-4 h-4 text-amber-400"></i>
+                    <h3 class="font-display font-bold text-base">Connect Multi-Device Classroom Sync</h3>
+                </div>
+                <button onclick="closeCloudSetupModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Paste your Firebase <code class="bg-slate-100 px-1 py-0.5 rounded font-mono">firebaseConfig</code> object below:
+                </p>
+                <textarea id="cloud-config-textarea" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+                    class="w-full p-3 bg-slate-100 border-2 border-slate-300 rounded-2xl text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-600"></textarea>
+                <p id="cloud-setup-error" class="hidden text-xs font-bold text-rose-600"></p>
+                <div class="flex justify-end gap-2">
+                    <button onclick="closeCloudSetupModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button onclick="applyRuntimeCloudConfig()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Connect &amp; Restart Room</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Banner -->
+    <div id="game-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center space-x-2 text-xs sm:text-sm font-semibold">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            <span id="game-toast-msg">Notification</span>
+        </div>
+    </div>
+
+    <!-- Firebase & Self-Paced Multiplayer Game Engine -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // NETLIFY CLOUD CONFIGURATION (Connected to classroom-math-arena)
+        // =========================================================================
+        const NETLIFY_CLOUD_CONFIG = {
+            apiKey: "AIzaSyB2MrOAAg29eMuvxkaqDv1ELHaqo368mko",
+            authDomain: "classroom-math-arena.firebaseapp.com",
+            projectId: "classroom-math-arena",
+            storageBucket: "classroom-math-arena.firebasestorage.app",
+            messagingSenderId: "367361489986",
+            appId: "1:367361489986:web:28e6b44ee4644fac9881db"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'netlify-spiral-review';
+        let firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : (NETLIFY_CLOUD_CONFIG.apiKey ? NETLIFY_CLOUD_CONFIG : null);
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let soundEnabled = true;
+
+        // Classroom Teams Configuration (Christmas Theme)
+        const TEAMS = [
+            { id: "bells", emoji: "🔔", name: "Jingle Bells", color: "bg-rose-600", border: "border-rose-400", text: "text-rose-300", badge: "bg-rose-500/20 text-rose-200" },
+            { id: "snowmen", emoji: "⛄", name: "Frosty Snowmen", color: "bg-sky-500", border: "border-sky-400", text: "text-sky-300", badge: "bg-sky-500/20 text-sky-200" },
+            { id: "elves", emoji: "🧝", name: "North Pole Elves", color: "bg-emerald-600", border: "border-emerald-400", text: "text-emerald-300", badge: "bg-emerald-500/20 text-emerald-200" },
+            { id: "gingerbread", emoji: "🍪", name: "Gingerbread Squad", color: "bg-amber-500", border: "border-amber-400", text: "text-amber-300", badge: "bg-amber-500/20 text-amber-200" }
+        ];
+
+        // Default Alabama 5th Grade Standards Pool
+        let standardsBank = [
+            { code: "AL.5.3", label: "AL.5.3 • Powers of 10 & Decimal Place Value Patterns", active: true },
+            { code: "AL.5.4", label: "AL.5.4 • Read, Write, and Compare Decimals to Thousandths", active: true },
+            { code: "AL.5.5", label: "AL.5.5 • Round Decimals to Any Place", active: true },
+            { code: "AL.5.6", label: "AL.5.6 • Multi-Digit Whole Number Multiplication", active: true },
+            { code: "AL.5.7", label: "AL.5.7 • Multi-Digit Whole Number Division", active: true },
+            { code: "AL.5.8", label: "AL.5.8 • Add, Subtract, Multiply, and Divide Decimals to Hundredths", active: true },
+            { code: "AL.5.18", label: "AL.5.18 • Volume of Right Rectangular Prisms (Unit Cubes)", active: true },
+            { code: "AL.5.19", label: "AL.5.19 • Volume Formulas (V = l × w × h and V = B × h)", active: true }
+        ];
+
+        // --- ROLE & SESSION STATE ---
+        const TEACHER_PIN = "9687";
+        let currentRole = "landing";
+        let roomPin = null;
+        let roomData = null;
+        let roomPlayers = [];
+        let unsubscribeRoom = null;
+        let unsubscribePlayers = null;
+        let hostClockInterval = null;
+        let stuClockInterval = null;
+        let lastCelebratedPodium = false;
+
+        // Student Self-Paced Game State
+        let myStudentId = "stu_" + Math.random().toString(36).substring(2, 10);
+        let myStudentName = "";
+        let myTeamId = "";
+        let myGold = 0;
+        let myMultiplier = 1;
+        let myStreak = 0;
+        let mySolvedCount = 0;
+        let myQuestionNumber = 0;
+        let myCurrentQuestion = null;
+        let stuScreenMode = "question"; // "question" | "chest" | "retry"
+        let chestChoices = [];
+
+        const localArenaChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("math_arena_live_sync") : null;
+
+        function formatClock(totalSeconds) {
+            const safe = Math.max(0, Math.floor(totalSeconds));
+            const mins = String(Math.floor(safe / 60)).padStart(2, "0");
+            const secs = String(safe % 60).padStart(2, "0");
+            return `${mins}:${secs}`;
+        }
+
+        function launchConfetti(count = 36) {
+            const colors = ["#f59e0b", "#10b981", "#6366f1", "#f43f5e", "#38bdf8", "#a855f7"];
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement("div");
+                el.className = "confetti-piece rounded-sm";
+                el.style.left = Math.random() * 100 + "vw";
+                el.style.backgroundColor = colors[i % colors.length];
+                el.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
+                el.style.animationDelay = (Math.random() * 0.25) + "s";
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3500);
+            }
+        }
+
+        function broadcastLocalRoomState() {
+            if (!localArenaChannel || !roomData || currentRole !== "host") return;
+            localArenaChannel.postMessage({
+                type: "room_state_update",
+                pin: roomPin,
+                roomData,
+                players: roomPlayers
+            });
+        }
+
+        if (localArenaChannel) {
+            localArenaChannel.onmessage = (event) => {
+                const msg = event.data;
+                if (!msg) return;
+
+                if (currentRole === "host" && msg.pin === roomPin) {
+                    if (msg.type === "player_join_request" && msg.player) {
+                        const existingIdx = roomPlayers.findIndex((p) => p.id === msg.player.id);
+                        if (existingIdx >= 0) {
+                            roomPlayers[existingIdx] = { ...roomPlayers[existingIdx], ...msg.player };
+                        } else {
+                            const counts = Object.fromEntries(TEAMS.map((t) => [t.id, 0]));
+                            roomPlayers.forEach((p) => { if (counts[p.teamId] !== undefined) counts[p.teamId]++; });
+                            const balancedTeam = TEAMS.reduce((best, t) => (counts[t.id] < counts[best.id] ? t : best), TEAMS[0]).id;
+                            roomPlayers.push({ ...msg.player, teamId: balancedTeam });
+                        }
+                        updateHostUI();
+                        broadcastLocalRoomState();
+                    } else if (msg.type === "player_progress_update") {
+                        const p = roomPlayers.find((pl) => pl.id === msg.playerId);
+                        if (p) {
+                            p.score = msg.score;
+                            p.streak = msg.streak;
+                            p.solved = msg.solved;
+                            p.lastAction = msg.lastAction || "";
+                            updateHostUI();
+                            broadcastLocalRoomState();
+                        }
+                    }
+                } else if (currentRole === "student" && msg.pin === roomPin && msg.type === "room_state_update") {
+                    const prevPhase = roomData ? roomData.phase : null;
+                    roomData = msg.roomData;
+                    if (Array.isArray(msg.players)) {
+                        const me = msg.players.find((pl) => pl.id === myStudentId);
+                        if (me && me.teamId && me.teamId !== myTeamId) {
+                            myTeamId = me.teamId;
+                            updateStudentHeaderBadge();
+                        }
+                    }
+                    handleStudentPhaseSync(prevPhase);
+                }
+            };
+        }
+
+        function playTone(note, duration) {
+            if (!soundEnabled || typeof Tone === "undefined") return;
+            try {
+                if (Tone.context.state !== "running") Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                synth.triggerAttackRelease(note, duration);
+            } catch (e) {
+                // Audio context blocked before interaction
+            }
+        }
+
+        window.toggleSound = function () {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById("sound-icon");
+            if (icon) icon.setAttribute("data-lucide", soundEnabled ? "volume-2" : "volume-x");
+            if (window.lucide) lucide.createIcons();
+            showToast(soundEnabled ? "Sound effects ON" : "Sound effects muted");
+        };
+
+        window.showToast = function (msg) {
+            const toast = document.getElementById("game-toast");
+            const label = document.getElementById("game-toast-msg");
+            if (!toast || !label) return;
+            label.textContent = msg;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        };
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // --- FIREBASE CLOUD INIT ---
+        let cloudInitPromise = null;
+        function updateCloudWarningBanner() {
+            const warn = document.getElementById("host-cloud-warning");
+            if (warn) warn.classList.toggle("hidden", Boolean(db && currentUser));
+        }
+
+        window.openCloudSetupModal = function () {
+            document.getElementById("cloud-setup-error").classList.add("hidden");
+            document.getElementById("cloud-setup-modal").classList.remove("hidden");
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.closeCloudSetupModal = function () {
+            document.getElementById("cloud-setup-modal").classList.add("hidden");
+        };
+
+        window.applyRuntimeCloudConfig = async function () {
+            const raw = document.getElementById("cloud-config-textarea").value.trim();
+            const errEl = document.getElementById("cloud-setup-error");
+            try {
+                const normalized = raw
+                    .replace(/^[^{]*\{/, "{")
+                    .replace(/\}[^}]*$/, "}")
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"');
+                const parsed = JSON.parse(normalized);
+                if (!parsed.apiKey || !parsed.projectId) throw new Error("Missing apiKey or projectId");
+                firebaseConfig = parsed;
+                cloudInitPromise = null;
+                closeCloudSetupModal();
+                const ok = await initCloud();
+                if (ok) {
+                    showToast("Live Cloud connected!");
+                    await hostCreateNewSession();
+                } else {
+                    showToast("Could not connect—check Firebase keys & Anonymous Auth.");
+                }
+            } catch (e) {
+                errEl.textContent = "Invalid config format. Paste the full { apiKey: ..., projectId: ... } block from Firebase.";
+                errEl.classList.remove("hidden");
+            }
+        };
+
+        async function initCloud() {
+            if (cloudInitPromise) return cloudInitPromise;
+            cloudInitPromise = (async () => {
+                const pillText = document.getElementById("connection-text");
+                if (!firebaseConfig) {
+                    if (pillText) pillText.textContent = "Local Preview Mode";
+                    updateCloudWarningBanner();
+                    return false;
+                }
+                try {
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    currentUser = auth.currentUser;
+                    onAuthStateChanged(auth, (user) => {
+                        currentUser = user;
+                        if (user && pillText) pillText.textContent = "Live Cloud Connected";
+                        updateCloudWarningBanner();
+                    });
+
+                    try {
+                        const metaSnap = await getDoc(doc(db, "artifacts", appId, "public", "data", "spiral_config", "archive_meta"));
+                        if (metaSnap.exists() && Array.isArray(metaSnap.data().cumulativeStandards)) {
+                            metaSnap.data().cumulativeStandards.forEach((stdLabel) => {
+                                const match = stdLabel.match(/(AL\.\d+\.\d+|\d+\.\d+)/);
+                                const code = match ? (match[1].startsWith("AL.") ? match[1] : "AL." + match[1]) : stdLabel.slice(0, 8);
+                                if (!standardsBank.some((s) => s.code === code)) {
+                                    standardsBank.push({ code, label: stdLabel, active: true });
+                                }
+                            });
+                        }
+                    } catch (e) {
+                        // Optional sync
+                    }
+
+                    if (pillText) pillText.textContent = "Live Cloud Connected";
+                    updateCloudWarningBanner();
+                    return true;
+                } catch (err) {
+                    console.error("Cloud init error:", err);
+                    db = null;
+                    auth = null;
+                    if (pillText) pillText.textContent = "Local Preview Mode";
+                    updateCloudWarningBanner();
+                    return false;
+                }
+            })();
+            return cloudInitPromise;
+        }
+
+        // --- VIEW SWITCHING & TEACHER PIN ---
+        window.handlePinQuickAccess = async function (val) {
+            if (val.trim() === TEACHER_PIN) {
+                document.getElementById("join-pin-input").value = "";
+                setJoinError("");
+                switchRole("host");
+                renderHostStandardsChecklist();
+                await hostCreateNewSession();
+            }
+        };
+
+        window.switchRole = function (role) {
+            currentRole = role;
+            document.getElementById("view-landing").classList.toggle("hidden", role !== "landing");
+            document.getElementById("view-host").classList.toggle("hidden", role !== "host");
+            document.getElementById("view-student").classList.toggle("hidden", role !== "student");
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.promptHostPin = function () {
+            const modal = document.getElementById("host-pin-modal");
+            const input = document.getElementById("host-pin-input");
+            const err = document.getElementById("host-pin-error");
+            input.value = "";
+            err.classList.add("hidden");
+            modal.classList.remove("hidden");
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => input.focus(), 50);
+        };
+
+        window.closeHostPinModal = function () {
+            document.getElementById("host-pin-modal").classList.add("hidden");
+        };
+
+        window.verifyHostPin = async function () {
+            const input = document.getElementById("host-pin-input");
+            const err = document.getElementById("host-pin-error");
+            if (input.value.trim() === TEACHER_PIN) {
+                closeHostPinModal();
+                switchRole("host");
+                renderHostStandardsChecklist();
+                await hostCreateNewSession();
+            } else {
+                err.classList.remove("hidden");
+                input.value = "";
+                input.focus();
+            }
+        };
+
+        // --- 100% MULTIPLE-CHOICE QUESTION GENERATOR (ALABAMA 5TH GRADE MATH) ---
+        function generateArenaQuestion(stdObj) {
+            const code = stdObj.code.replace("AL.", "");
+
+            if (code === "5.3") {
+                const base = (randInt(14, 92) / 10).toFixed(1);
+                const exp = randInt(2, 3);
+                const factor = Math.pow(10, exp);
+                const correct = String(Math.round(Number(base) * factor));
+                const distractors = [
+                    String((Number(base) / factor).toFixed(exp + 1)),
+                    String(Math.round(Number(base) * 10)),
+                    String(Math.round(Number(base) * factor * 10))
+                ];
+                return {
+                    standard: stdObj.label,
+                    prompt: `What is the value of ${base} × 10${exp === 2 ? "²" : "³"}?`,
+                    options: shuffleArray([correct, ...distractors]),
+                    correctAnswer: correct,
+                    explanation: `Multiplying ${base} by 10${exp === 2 ? "²" : "³"} (${factor}) shifts the decimal ${exp} places right: ${correct}.`
+                };
+            }
+
+            if (code === "5.4") {
+                const w = randInt(3, 8);
+                const a = randInt(1, 3);
+                const b = randInt(6, 9);
+                const small = `${w}.0${b}${a}`;
+                const large = `${w}.${a}0${b}`;
+                const correct = `${large} > ${small}`;
+                const options = shuffleArray([
+                    correct,
+                    `${small} > ${large}`,
+                    `${w}.${a}${b} < ${w}.0${b}${a}`,
+                    `${w}.${a}0 = ${w}.0${a}`
+                ]);
+                return {
+                    standard: stdObj.label,
+                    prompt: "Which comparison statement is TRUE?",
+                    options,
+                    correctAnswer: correct,
+                    explanation: `${large} has ${a} tenths, while ${small} has 0 tenths, so ${large} > ${small}.`
+                };
+            }
+
+            if (code === "5.5") {
+                const w = randInt(10, 45);
+                const t = randInt(2, 8);
+                const h = randInt(1, 4);
+                const th = randInt(5, 9);
+                const num = `${w}.${t}${h}${th}`;
+                const correct = `${w}.${t}${h + 1}`;
+                const options = shuffleArray([
+                    correct,
+                    `${w}.${t}${h}`,
+                    `${w}.${t + 1}`,
+                    `${w + 1}.00`
+                ]);
+                return {
+                    standard: stdObj.label,
+                    prompt: `Round ${num} to the nearest HUNDREDTH.`,
+                    options,
+                    correctAnswer: correct,
+                    explanation: `Since the thousandths digit is ${th} (≥ 5), round the hundredths digit up to ${h + 1}: ${correct}.`
+                };
+            }
+
+            if (code === "5.6") {
+                const a = randInt(23, 54);
+                const b = randInt(112, 234);
+                const prod = a * b;
+                const correct = prod.toLocaleString();
+                const options = shuffleArray([
+                    correct,
+                    (prod + a * 10).toLocaleString(),
+                    (prod - b).toLocaleString(),
+                    (prod + 100).toLocaleString()
+                ]);
+                return {
+                    standard: stdObj.label,
+                    prompt: `Calculate the product: ${a} × ${b}`,
+                    options,
+                    correctAnswer: correct,
+                    explanation: `${a} × ${b} = ${correct}.`
+                };
+            }
+
+            if (code === "5.7") {
+                const div = randInt(12, 26);
+                const quot = randInt(18, 42);
+                const total = div * quot;
+                const correct = `${quot} pencils`;
+                const options = shuffleArray([
+                    correct,
+                    `${quot + 4} pencils`,
+                    `${quot - 3} pencils`,
+                    `${quot + 10} pencils`
+                ]);
+                return {
+                    standard: stdObj.label,
+                    prompt: `A school has ${total} pencils divided equally into ${div} boxes. How many pencils are in each box?`,
+                    options,
+                    correctAnswer: correct,
+                    explanation: `${total} ÷ ${div} = ${quot} pencils per box.`
+                };
+            }
+
+            if (code === "5.8") {
+                const a = (randInt(15, 65) / 10).toFixed(1);
+                const b = (randInt(12, 48) / 10).toFixed(1);
+                const correct = (Number(a) + Number(b)).toFixed(1);
+                const options = shuffleArray([
+                    correct,
+                    (Number(a) + Number(b) + 1).toFixed(1),
+                    (Math.abs(Number(a) - Number(b)) + 0.5).toFixed(1),
+                    (Number(a) + Number(b) - 0.9).toFixed(1)
+                ]);
+                return {
+                    standard: stdObj.label,
+                    prompt: `Find the sum: ${a} + ${b}`,
+                    options,
+                    correctAnswer: correct,
+                    explanation: `Line up the decimal points: ${a} + ${b} = ${correct}.`
+                };
+            }
+
+            if (code === "5.18" || code === "5.19") {
+                const l = randInt(5, 11);
+                const w = randInt(4, 8);
+                const h = randInt(3, 7);
+                const vol = l * w * h;
+                const correct = `${vol} cubic cm`;
+                const options = shuffleArray([
+                    correct,
+                    `${(l + w + h) * 4} cubic cm`,
+                    `${l * w + h} cubic cm`,
+                    `${vol + l * w} cubic cm`
+                ]);
+                return {
+                    standard: stdObj.label,
+                    prompt: `A rectangular prism measures ${l} cm long, ${w} cm wide, and ${h} cm tall. What is its volume?`,
+                    options,
+                    correctAnswer: correct,
+                    explanation: `Volume = l × w × h = ${l} × ${w} × ${h} = ${vol} cubic cm.`
+                };
+            }
+
+            const x = randInt(14, 32);
+            const y = randInt(12, 25);
+            const z = randInt(10, 50);
+            const ans = x * y + z;
+            const correct = String(ans);
+            const options = shuffleArray([
+                correct,
+                String(x * (y + z)),
+                String(ans + 20),
+                String(Math.max(10, ans - y))
+            ]);
+            return {
+                standard: stdObj.label,
+                prompt: `Solve: (${x} × ${y}) + ${z}`,
+                options,
+                correctAnswer: correct,
+                explanation: `${x} × ${y} = ${x * y}, plus ${z} equals ${ans}.`
+            };
+        }
+
+        // --- TEACHER HOST FUNCTIONS ---
+        window.toggleHostStandardsDrawer = function () {
+            const drawer = document.getElementById("host-standards-drawer");
+            drawer.classList.toggle("hidden");
+            renderHostStandardsChecklist();
+        };
+
+        window.updateStartBtnLabel = function () {
+            const secs = parseInt(document.getElementById("host-duration-select").value, 10) || 300;
+            const mins = Math.round(secs / 60);
+            const btn = document.getElementById("host-start-btn");
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Start ${mins}-Min Rush</span>`;
+                if (window.lucide) lucide.createIcons();
+            }
+        };
+
+        window.hostChangeGameMode = async function (mode) {
+            if (!roomData) return;
+            roomData.gameMode = mode;
+            updateHostUI();
+            broadcastLocalRoomState();
+            if (db && roomPin) {
+                await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin), {
+                    gameMode: mode
+                });
+            }
+        };
+
+        function renderHostStandardsChecklist() {
+            const container = document.getElementById("host-standards-checklist");
+            if (!container) return;
+            container.innerHTML = standardsBank.map((std, idx) => `
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-white/10 cursor-pointer hover:bg-slate-800 transition">
+                    <input type="checkbox" ${std.active ? "checked" : ""} onchange="toggleStandardActive(${idx}, this.checked)"
+                        class="w-4 h-4 rounded text-amber-400 focus:ring-amber-400">
+                    <span class="text-xs font-medium text-slate-200">${escapeHtml(std.label)}</span>
+                </label>
+            `).join("");
+        }
+
+        window.toggleStandardActive = function (idx, isChecked) {
+            standardsBank[idx].active = isChecked;
+        };
+
+        window.hostAddStandard = function () {
+            const input = document.getElementById("host-new-std-input");
+            const val = input.value.trim();
+            if (!val) return;
+            const match = val.match(/(AL\.\d+\.\d+|\d+\.\d+)/);
+            const code = match ? (match[1].startsWith("AL.") ? match[1] : "AL." + match[1]) : "AL.5.Custom";
+            standardsBank.push({ code, label: val, active: true });
+            input.value = "";
+            renderHostStandardsChecklist();
+            showToast("Added standard to match pool!");
+        };
+
+        window.hostCreateNewSession = async function () {
+            if (unsubscribeRoom) unsubscribeRoom();
+            if (unsubscribePlayers) unsubscribePlayers();
+            if (hostClockInterval) clearInterval(hostClockInterval);
+
+            await initCloud();
+            let generatedPin = String(randInt(1000, 9999));
+            while (generatedPin === TEACHER_PIN) {
+                generatedPin = String(randInt(1000, 9999));
+            }
+            const selectedMode = document.getElementById("host-game-mode")?.value || "teams";
+            const selectedDuration = parseInt(document.getElementById("host-duration-select")?.value, 10) || 300;
+
+            roomPin = generatedPin;
+            roomPlayers = [];
+            lastCelebratedPodium = false;
+            roomData = {
+                pin: roomPin,
+                phase: "lobby",
+                gameMode: selectedMode,
+                durationSeconds: selectedDuration,
+                endTimeMs: null,
+                activeStandards: standardsBank.filter((s) => s.active),
+                createdAt: new Date().toISOString()
+            };
+
+            document.getElementById("host-pin-display").textContent = roomPin;
+            document.getElementById("host-pin-inline").textContent = roomPin;
+            updateHostUI();
+            broadcastLocalRoomState();
+
+            if (db) {
+                try {
+                    const roomRef = doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin);
+                    await setDoc(roomRef, roomData);
+
+                    unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+                        if (snap.exists()) {
+                            roomData = snap.data();
+                            updateHostUI();
+                        }
+                    }, (err) => {
+                        console.error("Host room listener error:", err);
+                        showToast("Sync error: check Firestore read/write rules.");
+                    });
+
+                    const playersCol = collection(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players");
+                    unsubscribePlayers = onSnapshot(playersCol, (snap) => {
+                        roomPlayers = [];
+                        snap.forEach((d) => roomPlayers.push({ id: d.id, ...d.data() }));
+                        updateHostUI();
+                    }, (err) => {
+                        console.error("Host players listener error:", err);
+                    });
+                } catch (err) {
+                    console.error("Create room error:", err);
+                    showToast("Cloud room error: check Firestore permissions.");
+                }
+            }
+            updateCloudWarningBanner();
+            showToast(`Room ${roomPin} is live!`);
+        };
+
+        window.hostShuffleTeams = async function () {
+            const shuffled = shuffleArray(roomPlayers);
+            for (let i = 0; i < shuffled.length; i++) {
+                const team = TEAMS[i % TEAMS.length];
+                shuffled[i].teamId = team.id;
+                if (db && roomPin) {
+                    await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", shuffled[i].id), {
+                        teamId: team.id
+                    });
+                }
+            }
+            updateHostUI();
+            broadcastLocalRoomState();
+            showToast("Teams balanced & shuffled!");
+        };
+
+        function startHostCountdownLoop() {
+            if (hostClockInterval) clearInterval(hostClockInterval);
+            hostClockInterval = setInterval(async () => {
+                if (!roomData || roomData.phase !== "live" || !roomData.endTimeMs) return;
+                const remaining = Math.ceil((roomData.endTimeMs - Date.now()) / 1000);
+                const clockEl = document.getElementById("host-clock-display");
+                if (clockEl) clockEl.textContent = formatClock(remaining);
+
+                if (remaining <= 0) {
+                    clearInterval(hostClockInterval);
+                    await hostEndMatchNow();
+                }
+            }, 500);
+        }
+
+        window.hostStartMatch = async function () {
+            const activeStds = standardsBank.filter((s) => s.active);
+            if (activeStds.length === 0) {
+                showToast("Select at least 1 standard in Game Settings!");
+                return;
+            }
+            const durationSec = parseInt(document.getElementById("host-duration-select").value, 10) || 300;
+            const gameMode = document.getElementById("host-game-mode").value || "teams";
+            const endTimeMs = Date.now() + durationSec * 1000;
+
+            roomData.phase = "live";
+            roomData.gameMode = gameMode;
+            roomData.durationSeconds = durationSec;
+            roomData.endTimeMs = endTimeMs;
+            roomData.activeStandards = activeStds;
+            lastCelebratedPodium = false;
+
+            playTone("C5", "8n");
+            updateHostUI();
+            startHostCountdownLoop();
+            broadcastLocalRoomState();
+
+            if (db && roomPin) {
+                await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin), {
+                    phase: "live",
+                    gameMode,
+                    durationSeconds: durationSec,
+                    endTimeMs,
+                    activeStandards: activeStds
+                });
+            }
+        };
+
+        window.hostEndMatchNow = async function () {
+            if (!roomData || roomData.phase === "podium") return;
+            if (hostClockInterval) clearInterval(hostClockInterval);
+            roomData.phase = "podium";
+            playTone("G5", "4n");
+            updateHostUI();
+            broadcastLocalRoomState();
+
+            if (db && roomPin) {
+                await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin), {
+                    phase: "podium"
+                });
+            }
+        };
+
+        window.hostPlayAgainSameRoom = async function () {
+            for (const p of roomPlayers) {
+                p.score = 0;
+                p.streak = 0;
+                p.solved = 0;
+                p.lastAction = "";
+                if (db && roomPin) {
+                    await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", p.id), {
+                        score: 0,
+                        streak: 0,
+                        solved: 0,
+                        lastAction: ""
+                    });
+                }
+            }
+            await hostStartMatch();
+        };
+
+        function updateHostUI() {
+            if (!roomData) return;
+            document.getElementById("host-player-count").textContent = roomPlayers.length;
+
+            const isSolo = roomData.gameMode === "solo";
+            const modePill = document.getElementById("host-mode-pill");
+            if (modePill) modePill.textContent = isSolo ? "Individual Solo Mode" : "4 Teams Mode";
+
+            const phaseBadge = document.getElementById("host-phase-badge");
+            const startBtn = document.getElementById("host-start-btn");
+            const endBtn = document.getElementById("host-end-btn");
+            const lobbyStage = document.getElementById("host-stage-lobby");
+            const liveStage = document.getElementById("host-stage-live");
+            const podiumStage = document.getElementById("host-stage-podium");
+
+            lobbyStage.classList.toggle("hidden", roomData.phase !== "lobby");
+            liveStage.classList.toggle("hidden", roomData.phase !== "live");
+            podiumStage.classList.toggle("hidden", roomData.phase !== "podium");
+
+            if (roomData.phase === "lobby") {
+                phaseBadge.textContent = "Waiting in Lobby";
+                startBtn.classList.remove("hidden");
+                endBtn.classList.add("hidden");
+
+                const heading = document.getElementById("host-lobby-heading");
+                const shuffleBtn = document.getElementById("host-shuffle-btn");
+                if (heading) {
+                    heading.innerHTML = isSolo
+                        ? `<i data-lucide="user-check" class="w-5 h-5 text-indigo-400"></i><span>Joined Challengers (Individual Free-For-All)</span>`
+                        : `<i data-lucide="users" class="w-5 h-5 text-indigo-400"></i><span>Classroom Teams (Auto-Balanced as Students Join)</span>`;
+                }
+                if (shuffleBtn) shuffleBtn.classList.toggle("hidden", isSolo);
+
+                const teamsGrid = document.getElementById("host-teams-grid");
+                if (isSolo) {
+                    teamsGrid.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3";
+                    teamsGrid.innerHTML = roomPlayers.length === 0
+                        ? `<div class="col-span-full bg-slate-900/80 border border-white/10 rounded-3xl p-8 text-center text-sm text-slate-400">Waiting for students to sign in with PIN <strong>${escapeHtml(roomPin)}</strong>...</div>`
+                        : roomPlayers.map((m) => `
+                            <div class="bg-slate-900/90 border border-indigo-400/30 rounded-2xl p-3.5 flex items-center justify-between shadow">
+                                <span class="font-display font-bold text-sm text-white truncate">🎄 ${escapeHtml(m.name)}</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                            </div>
+                        `).join("");
+                } else {
+                    teamsGrid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+                    teamsGrid.innerHTML = TEAMS.map((team) => {
+                        const members = roomPlayers.filter((p) => p.teamId === team.id);
+                        return `
+                            <div class="bg-slate-900/90 border-2 ${team.border} rounded-3xl p-4 space-y-3 shadow-lg">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-display font-extrabold text-base text-white flex items-center gap-1.5">
+                                        <span>${team.emoji}</span>
+                                        <span>${escapeHtml(team.name)}</span>
+                                    </span>
+                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${team.badge}">${members.length}</span>
+                                </div>
+                                <div class="space-y-1.5 min-h-[90px]">
+                                    ${members.length === 0
+                                        ? `<p class="text-xs text-slate-500 italic">Waiting for players...</p>`
+                                        : members.map((m) => `
+                                            <div class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-white flex items-center justify-between">
+                                                <span>${escapeHtml(m.name)}</span>
+                                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                            </div>
+                                        `).join("")
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+            } else if (roomData.phase === "live") {
+                phaseBadge.textContent = "Live Rush in Progress";
+                startBtn.classList.add("hidden");
+                endBtn.classList.remove("hidden");
+                startHostCountdownLoop();
+
+                if (roomData.endTimeMs) {
+                    const rem = Math.ceil((roomData.endTimeMs - Date.now()) / 1000);
+                    document.getElementById("host-clock-display").textContent = formatClock(rem);
+                }
+
+                // Live ticker from most recently active player
+                const recentPlayer = [...roomPlayers].reverse().find((p) => p.lastAction);
+                if (recentPlayer) {
+                    document.getElementById("host-ticker-text").textContent = recentPlayer.lastAction;
+                }
+
+                // Team Standings Card (Only in Teams mode)
+                const teamCard = document.getElementById("host-team-standings-card");
+                teamCard.classList.toggle("hidden", isSolo);
+
+                if (!isSolo) {
+                    const raceBars = document.getElementById("host-live-race-bars");
+                    const teamTotals = TEAMS.map((team) => {
+                        const members = roomPlayers.filter((p) => p.teamId === team.id);
+                        const totalGold = members.reduce((sum, m) => sum + (m.score || 0), 0);
+                        return { ...team, totalGold, count: members.length };
+                    });
+                    const topTeamGold = Math.max(1000, ...teamTotals.map((t) => t.totalGold));
+
+                    raceBars.innerHTML = teamTotals.map((t) => {
+                        const pct = Math.min(100, Math.round((t.totalGold / topTeamGold) * 100));
+                        return `
+                            <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-3 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs font-bold">
+                                    <span class="text-white flex items-center gap-1">
+                                        <span>${t.emoji}</span>
+                                        <span>${escapeHtml(t.name)}</span>
+                                    </span>
+                                    <span class="text-amber-400">${t.totalGold.toLocaleString()}</span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden">
+                                    <div class="h-full ${t.color} transition-all duration-500 rounded-full" style="width: ${Math.max(6, pct)}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+
+                // Individual Top 8 Leaderboard
+                const sortedPlayers = [...roomPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 8);
+                const lbEl = document.getElementById("host-live-leaderboard");
+                lbEl.innerHTML = sortedPlayers.length === 0
+                    ? `<p class="text-xs text-slate-400 col-span-full">Waiting for students to score points...</p>`
+                    : sortedPlayers.map((p, idx) => {
+                        const teamObj = TEAMS.find((t) => t.id === p.teamId) || TEAMS[0];
+                        return `
+                            <div class="bg-slate-800/90 border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-between">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-7 h-7 rounded-xl ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-white/10 text-white"} font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                                        #${idx + 1}
+                                    </span>
+                                    <div class="truncate">
+                                        <div class="font-display font-bold text-sm text-white flex items-center gap-1.5">
+                                            <span class="truncate">${escapeHtml(p.name)}</span>
+                                            ${(p.streak || 0) >= 2 ? `<span class="text-xs">🔥${p.streak}x</span>` : ""}
+                                        </div>
+                                        <div class="text-[11px] text-slate-400">
+                                            ${isSolo ? `${p.solved || 0} solved` : `${teamObj.emoji} ${teamObj.name} • ${p.solved || 0} solved`}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="font-display font-extrabold text-base text-amber-400 shrink-0">
+                                    ${(p.score || 0).toLocaleString()}
+                                </span>
+                            </div>
+                        `;
+                    }).join("");
+            } else if (roomData.phase === "podium") {
+                phaseBadge.textContent = "Match Complete";
+                startBtn.classList.add("hidden");
+                endBtn.classList.add("hidden");
+
+                if (!lastCelebratedPodium) {
+                    lastCelebratedPodium = true;
+                    launchConfetti(55);
+                }
+
+                const winTeamBanner = document.getElementById("podium-winning-team");
+                winTeamBanner.classList.toggle("hidden", isSolo);
+
+                if (!isSolo) {
+                    const teamStandings = TEAMS.map((team) => {
+                        const members = roomPlayers.filter((p) => p.teamId === team.id);
+                        const total = members.reduce((s, m) => s + (m.score || 0), 0);
+                        return { ...team, total, count: members.length };
+                    }).sort((a, b) => b.total - a.total);
+
+                    const winner = teamStandings[0];
+                    winTeamBanner.innerHTML = `
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">1st Place Team</span>
+                        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">${winner.emoji} ${escapeHtml(winner.name)}</div>
+                        <div class="text-sm text-indigo-200 mt-1">Total Workshop Gold: <strong>${winner.total.toLocaleString()}</strong></div>
+                    `;
+                }
+
+                const topPlayers = [...roomPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
+                document.getElementById("podium-mvp-list").innerHTML = topPlayers.map((p, idx) => `
+                    <div class="bg-white/10 border border-white/15 rounded-2xl p-4 text-center">
+                        <div class="text-xs font-extrabold text-amber-400">#${idx + 1} Place</div>
+                        <div class="font-display font-bold text-lg text-white mt-0.5">${escapeHtml(p.name)}</div>
+                        <div class="text-sm font-bold text-emerald-300 mt-1">${(p.score || 0).toLocaleString()} Gold</div>
+                    </div>
+                `).join("");
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // --- STUDENT SELF-PACED BLOOKET ENGINE ---
+        function setJoinError(msg) {
+            const banner = document.getElementById("join-error-banner");
+            if (!banner) return;
+            if (!msg) {
+                banner.classList.add("hidden");
+                banner.textContent = "";
+            } else {
+                banner.textContent = msg;
+                banner.classList.remove("hidden");
+            }
+        }
+
+        function updateStudentHeaderBadge() {
+            const isSolo = roomData && roomData.gameMode === "solo";
+            const teamObj = TEAMS.find((t) => t.id === myTeamId) || TEAMS[0];
+            document.getElementById("stu-name-badge").textContent = myStudentName;
+            if (isSolo) {
+                document.getElementById("stu-team-badge").textContent = "Individual Challenger";
+                document.getElementById("stu-team-dot").className = "w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0";
+                document.getElementById("stu-lobby-team-card").textContent = "Mode: Individual Free-For-All";
+            } else {
+                document.getElementById("stu-team-badge").textContent = `${teamObj.emoji} ${teamObj.name}`;
+                document.getElementById("stu-team-dot").className = `w-3.5 h-3.5 rounded-full ${teamObj.color} shrink-0`;
+                document.getElementById("stu-lobby-team-card").textContent = `Assigned Team: ${teamObj.emoji} ${teamObj.name}`;
+            }
+        }
+
+        function startStudentCountdownLoop() {
+            if (stuClockInterval) clearInterval(stuClockInterval);
+            stuClockInterval = setInterval(() => {
+                if (!roomData || roomData.phase !== "live" || !roomData.endTimeMs) return;
+                const rem = Math.ceil((roomData.endTimeMs - Date.now()) / 1000);
+                const el = document.getElementById("stu-clock-display");
+                if (el) el.textContent = formatClock(rem);
+                if (rem <= 0) {
+                    clearInterval(stuClockInterval);
+                    roomData.phase = "podium";
+                    renderStudentGame();
+                }
+            }, 500);
+        }
+
+        function dealNextSelfPacedQuestion() {
+            const pool = (roomData && Array.isArray(roomData.activeStandards) && roomData.activeStandards.length > 0)
+                ? roomData.activeStandards
+                : standardsBank.filter((s) => s.active);
+            const chosenStd = pool[randInt(0, pool.length - 1)];
+            myQuestionNumber += 1;
+            myCurrentQuestion = generateArenaQuestion(chosenStd);
+            stuScreenMode = "question";
+            renderStudentGame();
+        }
+
+        function handleStudentPhaseSync(prevPhase) {
+            if (!roomData) return;
+            updateStudentHeaderBadge();
+            if (roomData.phase === "live" && prevPhase !== "live") {
+                myGold = 0;
+                myMultiplier = 1;
+                myStreak = 0;
+                mySolvedCount = 0;
+                myQuestionNumber = 0;
+                startStudentCountdownLoop();
+                dealNextSelfPacedQuestion();
+            } else if (roomData.phase === "podium") {
+                if (stuClockInterval) clearInterval(stuClockInterval);
+                renderStudentGame();
+            } else {
+                renderStudentGame();
+            }
+        }
+
+        window.joinGameAsStudent = async function () {
+            setJoinError("");
+            const pinVal = document.getElementById("join-pin-input").value.trim();
+            const nameVal = document.getElementById("join-name-input").value.trim();
+
+            if (pinVal === TEACHER_PIN) {
+                await handlePinQuickAccess(pinVal);
+                return;
+            }
+
+            if (!/^\d{4}$/.test(pinVal)) {
+                setJoinError("Please enter the 4-digit Game PIN shown on your teacher's projector.");
+                return;
+            }
+            if (!nameVal) {
+                setJoinError("Please enter your first name.");
+                return;
+            }
+
+            const btn = document.getElementById("join-submit-btn");
+            btn.disabled = true;
+            btn.textContent = "Connecting to Arena...";
+
+            try {
+                const cloudReady = await initCloud();
+                if (!cloudReady || !db) {
+                    let foundLocalHost = false;
+                    if (localArenaChannel) {
+                        foundLocalHost = await new Promise((resolve) => {
+                            const timer = setTimeout(() => resolve(false), 350);
+                            const prevHandler = localArenaChannel.onmessage;
+                            localArenaChannel.onmessage = (ev) => {
+                                if (prevHandler) prevHandler(ev);
+                                if (ev.data && ev.data.pin === pinVal && ev.data.type === "room_state_update") {
+                                    clearTimeout(timer);
+                                    resolve(true);
+                                }
+                            };
+                            localArenaChannel.postMessage({
+                                type: "player_join_request",
+                                pin: pinVal,
+                                player: {
+                                    id: myStudentId,
+                                    name: nameVal,
+                                    teamId: TEAMS[0].id,
+                                    score: 0,
+                                    streak: 0,
+                                    solved: 0,
+                                    lastAction: ""
+                                }
+                            });
+                        });
+                    }
+
+                    if (!foundLocalHost) {
+                        setJoinError("No active game found for that PIN. Check your internet connection or ask your teacher.");
+                        return;
+                    }
+
+                    roomPin = pinVal;
+                    myStudentName = nameVal;
+                    myTeamId = TEAMS[0].id;
+                    if (!roomData) {
+                        roomData = { pin: pinVal, phase: "lobby", gameMode: "teams" };
+                    }
+                    updateStudentHeaderBadge();
+                    switchRole("student");
+                    playTone("E5", "16n");
+                    if (roomData.phase === "live") {
+                        handleStudentPhaseSync("lobby");
+                    } else {
+                        renderStudentGame();
+                    }
+                    return;
+                }
+
+                if (auth && !auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+
+                const roomRef = doc(db, "artifacts", appId, "public", "data", "arena_rooms", pinVal);
+                const roomSnap = await getDoc(roomRef);
+                if (!roomSnap.exists()) {
+                    setJoinError(`No active game found for PIN ${pinVal}. Double-check the projector screen!`);
+                    return;
+                }
+
+                roomData = roomSnap.data();
+
+                const playersCol = collection(db, "artifacts", appId, "public", "data", "arena_rooms", pinVal, "players");
+                const existingSnap = await getDocs(playersCol);
+                const counts = Object.fromEntries(TEAMS.map((t) => [t.id, 0]));
+                let alreadyAssignedTeam = null;
+
+                existingSnap.forEach((d) => {
+                    const p = d.data();
+                    if (d.id === myStudentId && p.teamId) {
+                        alreadyAssignedTeam = p.teamId;
+                    } else if (p.teamId && counts[p.teamId] !== undefined) {
+                        counts[p.teamId]++;
+                    }
+                });
+
+                let assignedTeamId = alreadyAssignedTeam;
+                if (!assignedTeamId) {
+                    assignedTeamId = TEAMS.reduce((best, t) => (counts[t.id] < counts[best.id] ? t : best), TEAMS[0]).id;
+                }
+
+                roomPin = pinVal;
+                myStudentName = nameVal;
+                myTeamId = assignedTeamId;
+                myGold = 0;
+                myMultiplier = 1;
+                myStreak = 0;
+                mySolvedCount = 0;
+
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", pinVal, "players", myStudentId), {
+                    name: myStudentName,
+                    teamId: myTeamId,
+                    score: 0,
+                    streak: 0,
+                    solved: 0,
+                    lastAction: `${myStudentName} joined the Arena!`,
+                    joinedAt: new Date().toISOString()
+                }, { merge: true });
+
+                updateStudentHeaderBadge();
+                switchRole("student");
+                playTone("E5", "16n");
+
+                if (roomData.phase === "live") {
+                    handleStudentPhaseSync("lobby");
+                } else {
+                    renderStudentGame();
+                }
+
+                if (unsubscribeRoom) unsubscribeRoom();
+                unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+                    if (snap.exists()) {
+                        const prevPhase = roomData ? roomData.phase : null;
+                        roomData = snap.data();
+                        handleStudentPhaseSync(prevPhase);
+                    }
+                });
+
+                if (unsubscribePlayers) unsubscribePlayers();
+                unsubscribePlayers = onSnapshot(doc(db, "artifacts", appId, "public", "data", "arena_rooms", pinVal, "players", myStudentId), (pSnap) => {
+                    if (pSnap.exists()) {
+                        const pData = pSnap.data();
+                        if (pData.teamId && pData.teamId !== myTeamId) {
+                            myTeamId = pData.teamId;
+                            updateStudentHeaderBadge();
+                        }
+                    }
+                });
+            } catch (err) {
+                console.error("Student join error:", err);
+                const detail = err && err.code ? ` (${err.code})` : "";
+                setJoinError(`Could not join the game${detail}. Check your internet connection and try again.`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Enter Arena →";
+            }
+        };
+
+        async function syncStudentScoreToHost(actionMessage) {
+            document.getElementById("stu-score-display").textContent = myGold.toLocaleString();
+            document.getElementById("stu-mult-badge").textContent = `${myMultiplier.toFixed(myMultiplier % 1 === 0 ? 0 : 1)}x`;
+            document.getElementById("stu-final-score").textContent = myGold.toLocaleString();
+            document.getElementById("stu-final-solved").textContent = mySolvedCount;
+
+            if (!db && localArenaChannel && roomPin) {
+                localArenaChannel.postMessage({
+                    type: "player_progress_update",
+                    pin: roomPin,
+                    playerId: myStudentId,
+                    score: myGold,
+                    streak: myStreak,
+                    solved: mySolvedCount,
+                    lastAction: actionMessage
+                });
+            }
+
+            if (db && roomPin) {
+                try {
+                    await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", myStudentId), {
+                        score: myGold,
+                        streak: myStreak,
+                        solved: mySolvedCount,
+                        lastAction: actionMessage
+                    });
+                } catch (err) {
+                    console.error("Score sync error:", err);
+                }
+            }
+        }
+
+        window.submitSelfPacedAnswer = async function (rawAnswer) {
+            if (!roomData || roomData.phase !== "live" || !myCurrentQuestion) return;
+            const cleaned = String(rawAnswer || "").trim();
+            const isCorrect = cleaned.toLowerCase().replace(/\s+/g, "") === String(myCurrentQuestion.correctAnswer).toLowerCase().replace(/\s+/g, "");
+
+            if (isCorrect) {
+                myStreak += 1;
+                mySolvedCount += 1;
+                playTone("G5", "16n");
+
+                // Generate 3 Blooket-style Mystery Chest choices
+                const allRewards = [
+                    { type: "gold", amount: Math.round(500 * myMultiplier), icon: "🎁", title: `+${Math.round(500 * myMultiplier)} Gold!`, desc: "Toy Box Bonus" },
+                    { type: "gold", amount: Math.round(800 * myMultiplier), icon: "🎄", title: `+${Math.round(800 * myMultiplier)} Gold!`, desc: "Holiday Jackpot" },
+                    { type: "mult", add: 0.5, icon: "⚡", title: "+0.5x Multiplier!", desc: "Workshop Upgrade" },
+                    { type: "double", icon: "🌟", title: "2x Current Gold!", desc: "North Star Miracle" },
+                    { type: "gold", amount: Math.round(350 * myMultiplier), icon: "❄️", title: `+${Math.round(350 * myMultiplier)} Gold!`, desc: "Snowball Cache" }
+                ];
+                chestChoices = shuffleArray(allRewards).slice(0, 3);
+                stuScreenMode = "chest";
+                renderStudentGame();
+            } else {
+                myStreak = 0;
+                playTone("C4", "16n");
+                stuScreenMode = "retry";
+                renderStudentGame();
+            }
+        };
+
+        window.pickWorkshopChest = async function (idx) {
+            const reward = chestChoices[idx];
+            if (!reward) return;
+
+            let tickerMsg = "";
+            if (reward.type === "gold") {
+                myGold += reward.amount;
+                tickerMsg = `🎁 ${myStudentName} found +${reward.amount.toLocaleString()} Gold!`;
+            } else if (reward.type === "mult") {
+                myMultiplier = Math.min(5, myMultiplier + reward.add);
+                myGold += Math.round(250 * myMultiplier);
+                tickerMsg = `⚡ ${myStudentName} upgraded Workshop to ${myMultiplier}x!`;
+            } else if (reward.type === "double") {
+                const bonus = Math.max(400, Math.min(2500, myGold));
+                myGold += bonus;
+                tickerMsg = `🌟 ${myStudentName} hit a North Star Jackpot (+${bonus.toLocaleString()})!`;
+            }
+
+            playTone("B5", "8n");
+            launchConfetti(22);
+            await syncStudentScoreToHost(tickerMsg);
+
+            // Show chest reveal briefly, then deal next question right away!
+            const chestStage = document.getElementById("stu-stage-chest");
+            chestStage.innerHTML = `
+                <div class="py-4 space-y-3 animate-pop">
+                    <div class="text-5xl">${reward.icon}</div>
+                    <h4 class="font-display font-extrabold text-2xl text-amber-600">${escapeHtml(reward.title)}</h4>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">${escapeHtml(reward.desc)} • Next question loading...</p>
+                </div>
+            `;
+            setTimeout(() => {
+                if (roomData && roomData.phase === "live") {
+                    dealNextSelfPacedQuestion();
+                }
+            }, 950);
+        };
+
+        window.continueAfterMiss = function () {
+            dealNextSelfPacedQuestion();
+        };
+
+        function renderStudentGame() {
+            if (!roomData) return;
+            const lobbyStage = document.getElementById("stu-stage-lobby");
+            const qStage = document.getElementById("stu-stage-question");
+            const chestStage = document.getElementById("stu-stage-chest");
+            const podiumStage = document.getElementById("stu-stage-podium");
+            const clockPill = document.getElementById("stu-clock-pill");
+
+            const isLive = roomData.phase === "live";
+            lobbyStage.classList.toggle("hidden", roomData.phase !== "lobby");
+            podiumStage.classList.toggle("hidden", roomData.phase !== "podium");
+            clockPill.classList.toggle("hidden", !isLive);
+
+            qStage.classList.toggle("hidden", !(isLive && stuScreenMode === "question"));
+            chestStage.classList.toggle("hidden", !(isLive && (stuScreenMode === "chest" || stuScreenMode === "retry")));
+
+            // Streak badge
+            const streakBadge = document.getElementById("stu-streak-badge");
+            if (streakBadge) {
+                if (myStreak >= 2) {
+                    streakBadge.textContent = `🔥 ${myStreak}x`;
+                    streakBadge.classList.remove("hidden");
+                } else {
+                    streakBadge.classList.add("hidden");
+                }
+            }
+
+            if (isLive && stuScreenMode === "question" && myCurrentQuestion) {
+                document.getElementById("stu-q-num").textContent = `Question #${myQuestionNumber}`;
+                document.getElementById("stu-q-std").textContent = myCurrentQuestion.standard.split("•")[0].trim();
+                document.getElementById("stu-q-prompt").textContent = myCurrentQuestion.prompt;
+
+                const letters = ["A", "B", "C", "D"];
+                const tileColors = [
+                    "bg-rose-50 hover:bg-rose-600 border-rose-200 hover:border-rose-600",
+                    "bg-sky-50 hover:bg-sky-600 border-sky-200 hover:border-sky-600",
+                    "bg-amber-50 hover:bg-amber-500 border-amber-200 hover:border-amber-500",
+                    "bg-emerald-50 hover:bg-emerald-600 border-emerald-200 hover:border-emerald-600"
+                ];
+                const badgeColors = ["bg-rose-600", "bg-sky-600", "bg-amber-500", "bg-emerald-600"];
+
+                document.getElementById("stu-answer-area").innerHTML = myCurrentQuestion.options.map((opt, idx) => `
+                    <button type="button" data-choice="${escapeHtml(opt)}" onclick="submitSelfPacedAnswer(this.dataset.choice)"
+                        class="answer-tile w-full p-4 rounded-2xl ${tileColors[idx % 4]} hover:text-white border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition">
+                        <span class="w-9 h-9 rounded-xl ${badgeColors[idx % 4]} text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                            ${letters[idx]}
+                        </span>
+                        <span>${escapeHtml(opt)}</span>
+                    </button>
+                `).join("");
+            } else if (isLive && stuScreenMode === "chest") {
+                chestStage.innerHTML = `
+                    <div class="space-y-4 animate-pop">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider">
+                            ✅ Correct! Pick a Mystery Chest
+                        </span>
+                        <h3 class="font-display font-extrabold text-xl text-slate-900">Choose 1 Chest to Open!</h3>
+                        <div class="grid grid-cols-3 gap-3 pt-1">
+                            <button type="button" onclick="pickWorkshopChest(0)" class="chest-wiggle p-5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-4xl shadow-md transition">🎁</button>
+                            <button type="button" onclick="pickWorkshopChest(1)" class="chest-wiggle p-5 rounded-2xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-400 text-4xl shadow-md transition">🎄</button>
+                            <button type="button" onclick="pickWorkshopChest(2)" class="chest-wiggle p-5 rounded-2xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-400 text-4xl shadow-md transition">⭐</button>
+                        </div>
+                    </div>
+                `;
+            } else if (isLive && stuScreenMode === "retry") {
+                chestStage.innerHTML = `
+                    <div class="space-y-4 animate-pop">
+                        <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider">
+                            Not Quite!
+                        </span>
+                        <div class="p-4 rounded-2xl bg-slate-100 text-left space-y-1">
+                            <div class="text-xs font-bold text-slate-500 uppercase">Correct Answer</div>
+                            <div class="font-display font-extrabold text-base text-slate-900">${escapeHtml(myCurrentQuestion.correctAnswer)}</div>
+                            <p class="text-xs text-slate-600 pt-1">${escapeHtml(myCurrentQuestion.explanation)}</p>
+                        </div>
+                        <button type="button" onclick="continueAfterMiss()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-base shadow transition">
+                            Next Question →
+                        </button>
+                    </div>
+                `;
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // --- BOOTSTRAP ---
+        initCloud();
+        if (window.lucide) lucide.createIcons();
+    </script>
+</body>
+</html>
