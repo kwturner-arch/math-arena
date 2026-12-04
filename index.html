@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Math Arena Live — Self-Paced Blooket-Style Classroom Showdown</title>
+    <title>Build-a-Snowman Rush — Live Classroom Math Game</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Tone.js for classroom sound effects (no external URLs) -->
@@ -18,7 +18,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
                     }
                 }
             }
@@ -26,30 +26,56 @@
     </script>
     <style>
         body {
-            background: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617);
+            background: radial-gradient(circle at top, #1d4ed8 0%, #0f172a 55%, #020617 100%);
             color: #f8fafc;
             overflow-x: hidden;
         }
+        /* Falling Snowflakes Background */
+        @keyframes snowfall {
+            0% { transform: translateY(-10vh) translateX(0px); opacity: 0.9; }
+            50% { transform: translateY(50vh) translateX(18px); opacity: 0.75; }
+            100% { transform: translateY(110vh) translateX(-12px); opacity: 0.2; }
+        }
+        .bg-snowflake {
+            position: fixed;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.55);
+            pointer-events: none;
+            z-index: 1;
+            animation: snowfall linear infinite;
+        }
         .answer-tile {
-            transition: transform 0.12s ease, filter 0.15s ease;
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+        }
+        .answer-tile:hover {
+            transform: translateY(-2px);
         }
         .answer-tile:active {
             transform: scale(0.97);
         }
         @keyframes floatIn {
-            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-pop {
-            animation: floatIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: floatIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        @keyframes chestWiggle {
+        @keyframes partBounce {
+            0% { transform: scale(0.4); opacity: 0; }
+            65% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .part-pop {
+            animation: partBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform-origin: center;
+        }
+        @keyframes partCardWiggle {
             0%, 100% { transform: rotate(0deg) scale(1); }
-            25% { transform: rotate(-4deg) scale(1.05); }
-            75% { transform: rotate(4deg) scale(1.05); }
+            25% { transform: rotate(-3deg) scale(1.04); }
+            75% { transform: rotate(3deg) scale(1.04); }
         }
-        .chest-wiggle:hover {
-            animation: chestWiggle 0.4s ease-in-out infinite;
+        .part-card:hover {
+            animation: partCardWiggle 0.4s ease-in-out infinite;
         }
         @keyframes confettiFall {
             0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
@@ -66,20 +92,23 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-400 selection:text-slate-950 relative">
+
+    <!-- Ambient Falling Snow Container -->
+    <div id="ambient-snow-layer" aria-hidden="true"></div>
 
     <!-- Top Navigation Bar -->
-    <header class="border-b border-white/10 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+    <header class="border-b border-white/15 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 p-2 rounded-xl shadow-lg">
-                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                <div class="bg-gradient-to-br from-sky-400 to-indigo-500 text-white p-2 rounded-2xl shadow-lg text-xl leading-none">
+                    ⛄
                 </div>
                 <div>
-                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white leading-none">
-                        Math Arena Live
+                    <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-white leading-none">
+                        Build-a-Snowman Rush
                     </h1>
-                    <p class="text-[11px] text-indigo-300 font-medium mt-0.5">Santa's Workshop Rush • Grade 5 Spiral Review</p>
+                    <p class="text-[11px] text-sky-300 font-medium mt-0.5">Live Classroom Math Arena • Grade 5 Spiral Review</p>
                 </div>
             </div>
 
@@ -88,11 +117,11 @@
                     class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition">
                     <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
                 </button>
-                <span id="connection-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/10 text-emerald-300 border border-white/10">
+                <span id="connection-pill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/10 text-emerald-300 border border-white/15">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="connection-text">Ready</span>
                 </span>
-                <button onclick="promptHostPin()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 transition" title="Teacher Projector Host">
+                <button onclick="promptHostPin()" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 transition" title="Teacher Projector Host">
                     <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
                     <span>Teacher Host</span>
                 </button>
@@ -104,33 +133,32 @@
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+    <main class="relative z-10 flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col justify-center">
 
         <!-- =============================================================== -->
         <!-- 1. STUDENT SIGN-IN SCREEN                                       -->
         <!-- =============================================================== -->
-        <section id="view-landing" class="max-w-lg mx-auto w-full space-y-6 animate-pop">
-            <div class="text-center space-y-2.5">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
-                    5-Minute Math Rush
-                </span>
-                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white tracking-tight">
-                    Join the Math Arena!
+        <section id="view-landing" class="max-w-lg mx-auto w-full space-y-5 animate-pop">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-400/20 text-sky-200 border border-sky-300/30">
+                    <span>❄️ Winter Math Showdown ❄️</span>
+                </div>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight drop-shadow">
+                    Build the Ultimate Snowman!
                 </h2>
-                <p class="text-slate-300 text-xs sm:text-sm max-w-md mx-auto">
-                    Answer questions at your own pace, open Mystery Chests, and upgrade your Workshop to win!
+                <p class="text-sky-100/90 text-xs sm:text-sm max-w-md mx-auto">
+                    Every right answer unlocks a new Snowman Part! Finish an 8-part Snowman for a <strong>+1,500 Snowflake Bonus</strong>!
                 </p>
             </div>
 
-            <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+            <div class="bg-white/95 backdrop-blur text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-sky-200 space-y-5">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-                        <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-3xl flex items-center justify-center shrink-0 shadow-inner">
+                        ⛄
                     </div>
                     <div>
-                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Student Sign In</h3>
-                        <p class="text-xs text-slate-500">Enter the 4-digit Game PIN and your first name</p>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900">Player Check-In</h3>
+                        <p class="text-xs text-slate-500">Enter the 4-digit Game PIN from the board</p>
                     </div>
                 </div>
 
@@ -140,26 +168,26 @@
                         <input type="text" id="join-pin-input" maxlength="4" inputmode="numeric" placeholder="e.g., 4821"
                             oninput="handlePinQuickAccess(this.value)"
                             onkeydown="if(event.key === 'Enter') joinGameAsStudent()"
-                            class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-300 rounded-2xl text-center text-2xl sm:text-3xl font-display font-extrabold tracking-widest text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                            class="w-full px-4 py-3.5 bg-sky-50 border-2 border-sky-200 rounded-2xl text-center text-2xl sm:text-3xl font-display font-bold tracking-widest text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Your First Name</label>
                         <input type="text" id="join-name-input" maxlength="20" placeholder="Enter your first name..."
                             onkeydown="if(event.key === 'Enter') joinGameAsStudent()"
-                            class="w-full px-4 py-3.5 bg-slate-100 border-2 border-slate-300 rounded-2xl text-base font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition">
+                            class="w-full px-4 py-3.5 bg-sky-50 border-2 border-sky-200 rounded-2xl text-base font-semibold text-slate-900 focus:outline-none focus:border-sky-500 focus:bg-white transition">
                     </div>
                     <div id="join-error-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 text-center"></div>
-                    <button id="join-submit-btn" onclick="joinGameAsStudent()" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-base sm:text-lg shadow-lg shadow-indigo-600/30 transition active:scale-[0.99]">
-                        Enter Arena →
+                    <button id="join-submit-btn" onclick="joinGameAsStudent()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-display font-bold text-lg shadow-lg shadow-sky-600/30 transition active:scale-[0.99]">
+                        ⛄ Join Snowman Rush →
                     </button>
                 </div>
             </div>
         </section>
 
         <!-- =============================================================== -->
-        <!-- 2. TEACHER PROJECTOR HOST VIEW (LOBBY, LIVE LEADERBOARD, PODIUM)-->
+        <!-- 2. TEACHER PROJECTOR HOST VIEW (LOBBY, LIVE SNOWMAN GALLERY, PODIUM) -->
         <!-- =============================================================== -->
-        <section id="view-host" class="hidden space-y-6 animate-pop">
+        <section id="view-host" class="hidden space-y-5 animate-pop">
             <!-- Cloud Warning Banner -->
             <div id="host-cloud-warning" class="hidden bg-rose-950/90 border-2 border-rose-500/70 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-100 shadow-lg">
                 <div class="flex items-start gap-3">
@@ -175,26 +203,26 @@
             </div>
 
             <!-- Host Top Control Bar -->
-            <div class="bg-slate-900/90 border border-white/15 rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+            <div class="bg-slate-900/90 border border-sky-400/25 rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
                 <div class="flex flex-wrap items-center gap-4">
                     <div class="bg-white text-slate-950 px-5 py-2.5 rounded-2xl shadow-inner text-center">
                         <span class="block text-[10px] font-extrabold uppercase tracking-widest text-slate-500">Join Game PIN</span>
-                        <span id="host-pin-display" class="font-display font-extrabold text-3xl sm:text-4xl tracking-widest text-indigo-700">----</span>
+                        <span id="host-pin-display" class="font-display font-bold text-3xl sm:text-4xl tracking-widest text-indigo-700">----</span>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span id="host-phase-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                                Waiting in Lobby
+                            <span id="host-phase-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-400/20 text-sky-300 border border-sky-400/30">
+                                Snowman Lobby
                             </span>
                             <span class="text-xs font-semibold text-slate-300">
-                                <strong id="host-player-count" class="text-white">0</strong> Joined
+                                <strong id="host-player-count" class="text-white">0</strong> Builders Joined
                             </span>
                             <span id="host-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                                 4 Teams Mode
                             </span>
                         </div>
                         <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
-                            Students enter PIN <strong id="host-pin-inline" class="text-amber-300">----</strong> and race to collect the most Workshop Gold!
+                            Enter PIN <strong id="host-pin-inline" class="text-amber-300">----</strong> • Solve math problems to build giant Snowmen!
                         </p>
                     </div>
                 </div>
@@ -202,13 +230,13 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button onclick="toggleHostStandardsDrawer()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10 transition">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
-                        <span>Game Settings &amp; Standards</span>
+                        <span>Settings &amp; Standards</span>
                     </button>
-                    <button id="host-start-btn" onclick="hostStartMatch()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-sm shadow-lg transition">
+                    <button id="host-start-btn" onclick="hostStartMatch()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm shadow-lg transition">
                         <i data-lucide="play" class="w-4 h-4"></i>
                         <span>Start 5-Min Rush</span>
                     </button>
-                    <button id="host-end-btn" onclick="hostEndMatchNow()" class="hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-xs shadow-lg transition">
+                    <button id="host-end-btn" onclick="hostEndMatchNow()" class="hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-xs shadow-lg transition">
                         <i data-lucide="flag" class="w-4 h-4"></i>
                         <span>End Match Now</span>
                     </button>
@@ -219,7 +247,7 @@
             </div>
 
             <!-- Collapsible Game Settings & Standards Configurator -->
-            <div id="host-standards-drawer" class="hidden bg-slate-900 border border-indigo-400/30 rounded-3xl p-6 space-y-5 shadow-2xl">
+            <div id="host-standards-drawer" class="hidden bg-slate-900 border border-sky-400/30 rounded-3xl p-6 space-y-5 shadow-2xl">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-b border-white/10 pb-4">
                     <div>
                         <h3 class="font-display font-bold text-base text-white">Game Mode &amp; Timer</h3>
@@ -250,9 +278,8 @@
                     </div>
                 </div>
 
-                <!-- Add New Standard Input -->
                 <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                    <input type="text" id="host-new-std-input" placeholder="Add new Alabama standard (e.g., AL.5.9 • Add & Subtract Fractions with Unlike Denominators)..."
+                    <input type="text" id="host-new-std-input" placeholder="Add new Alabama standard (e.g., AL.5.9 • Add & Subtract Fractions)..."
                         onkeydown="if(event.key === 'Enter'){ event.preventDefault(); hostAddStandard(); }"
                         class="flex-grow px-4 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
                     <button onclick="hostAddStandard()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shrink-0 transition">
@@ -262,13 +289,13 @@
             </div>
 
             <!-- HOST LOBBY STAGE -->
-            <div id="host-stage-lobby" class="space-y-6">
+            <div id="host-stage-lobby" class="space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="host-lobby-heading" class="font-display font-bold text-lg text-white flex items-center gap-2">
-                        <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
-                        <span>Classroom Teams (Auto-Balanced as Students Join)</span>
+                        <i data-lucide="users" class="w-5 h-5 text-sky-400"></i>
+                        <span>Snowman Squads (Auto-Balanced as Students Join)</span>
                     </h3>
-                    <button id="host-shuffle-btn" onclick="hostShuffleTeams()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-200 transition">
+                    <button id="host-shuffle-btn" onclick="hostShuffleTeams()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-200 transition">
                         Shuffle Teams
                     </button>
                 </div>
@@ -278,79 +305,77 @@
                 </div>
             </div>
 
-            <!-- HOST LIVE 5-MINUTE RACE & LEADERBOARD STAGE (Projected on Board) -->
-            <div id="host-stage-live" class="hidden space-y-6">
+            <!-- HOST LIVE 5-MINUTE SNOWMAN GALLERY & LEADERBOARD STAGE -->
+            <div id="host-stage-live" class="hidden space-y-5">
                 <!-- Giant Countdown Clock & Live Ticker -->
-                <div class="bg-gradient-to-r from-indigo-900/90 via-slate-900 to-indigo-900/90 border-2 border-amber-400/40 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
+                <div class="bg-gradient-to-r from-sky-900/90 via-slate-900 to-indigo-900/90 border-2 border-sky-400/40 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
                     <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0">
-                            <i data-lucide="timer" class="w-8 h-8"></i>
+                        <div class="w-14 h-14 rounded-2xl bg-sky-400 text-slate-950 flex items-center justify-center shadow-lg shrink-0 text-2xl">
+                            ⏱️
                         </div>
                         <div>
-                            <span class="block text-xs font-extrabold uppercase tracking-widest text-amber-300">Time Remaining</span>
-                            <span id="host-clock-display" class="font-display font-extrabold text-4xl sm:text-5xl text-white tracking-tight">05:00</span>
+                            <span class="block text-xs font-extrabold uppercase tracking-widest text-sky-300">Snowman Rush Clock</span>
+                            <span id="host-clock-display" class="font-display font-bold text-4xl sm:text-5xl text-white tracking-tight">05:00</span>
                         </div>
                     </div>
 
                     <div id="host-live-ticker" class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3 text-center sm:text-right max-w-md w-full">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-300">Live Arena Feed</span>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-sky-300">Live Workshop Feed</span>
                         <span id="host-ticker-text" class="font-display font-bold text-sm sm:text-base text-amber-300">
-                            Students are solving problems &amp; opening Mystery Chests!
+                            Players are solving math &amp; building giant Snowmen!
                         </span>
                     </div>
                 </div>
 
-                <!-- Team Race Bars (Shown in Teams Mode) -->
-                <div id="host-team-standings-card" class="bg-slate-900/90 border border-white/10 rounded-3xl p-5 space-y-3">
-                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
-                        <span class="text-amber-300">🛷 North Pole Sleigh Race • Live Team Totals</span>
-                        <span>Most Team Gold Wins!</span>
+                <!-- Team Standings Bars (Shown in Teams Mode) -->
+                <div id="host-team-standings-card" class="bg-slate-900/90 border border-white/15 rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300">
+                        <span class="text-sky-300">❄️ Squad Snowflake Totals</span>
+                        <span>Most Snowflakes Wins!</span>
                     </div>
                     <div id="host-live-race-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <!-- Team score bars -->
                     </div>
                 </div>
 
-                <!-- Live Individual Leaderboard (Top 8 Players) -->
-                <div class="bg-slate-900/90 border border-white/10 rounded-3xl p-6 space-y-4">
+                <!-- Live Student Snowman Gallery (Top 8 Builders with Live Mini-Snowmen!) -->
+                <div class="bg-slate-900/90 border border-white/15 rounded-3xl p-6 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-display font-extrabold text-lg text-white flex items-center gap-2">
-                            <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
-                            <span>Live Student Leaderboard</span>
+                        <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                            <span>⛄ Live Snowman Village</span>
                         </h3>
-                        <span class="text-xs font-semibold text-slate-400">Updates automatically as students earn gold</span>
+                        <span class="text-xs font-semibold text-sky-300">Watch each student's Snowman grow in real time!</span>
                     </div>
-                    <div id="host-live-leaderboard" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Top players injected via JS -->
+                    <div id="host-live-leaderboard" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                        <!-- Live Snowman cards injected via JS -->
                     </div>
                 </div>
             </div>
 
             <!-- HOST PODIUM STAGE (End of 5-Minute Match) -->
             <div id="host-stage-podium" class="hidden space-y-6">
-                <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 border border-amber-400/40 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
+                <div class="bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 border-2 border-amber-400/50 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs uppercase tracking-widest">
-                        <i data-lucide="crown" class="w-4 h-4"></i>
-                        <span>Time's Up! Final Standings</span>
+                        <span>🏆 Time's Up! Master Snowman Builders</span>
                     </div>
-                    <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white">Arena Champions!</h2>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-white">Winter Champions!</h2>
 
-                    <!-- Winning Team Banner (Hidden in Solo Mode) -->
+                    <!-- Winning Team Banner -->
                     <div id="podium-winning-team" class="max-w-lg mx-auto bg-white/10 border border-white/20 rounded-2xl p-5">
                         <!-- Winning team injected via JS -->
                     </div>
 
-                    <!-- Top 3 Individual Winners -->
-                    <div class="max-w-3xl mx-auto text-left space-y-3 pt-2">
-                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-indigo-300 text-center">Top Gold Collectors</h4>
-                        <div id="podium-mvp-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <!-- Top 3 students -->
+                    <!-- Top 3 Snowman Builders -->
+                    <div class="max-w-4xl mx-auto text-left space-y-3 pt-2">
+                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-sky-300 text-center">Top Snowman Architects</h4>
+                        <div id="podium-mvp-list" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- Top 3 students with their finished Snowmen -->
                         </div>
                     </div>
 
                     <div class="pt-4">
-                        <button onclick="hostPlayAgainSameRoom()" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-base shadow-lg transition">
-                            Play Another Round with Same Class!
+                        <button onclick="hostPlayAgainSameRoom()" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-base shadow-lg transition">
+                            ⛄ Build Again with Same Class!
                         </button>
                     </div>
                 </div>
@@ -358,93 +383,133 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- 3. STUDENT SELF-PACED BLOOKET-STYLE GAME CONTROLLER             -->
+        <!-- 3. STUDENT INTERACTIVE BUILD-A-SNOWMAN GAME VIEW                -->
         <!-- =============================================================== -->
-        <section id="view-student" class="hidden max-w-xl mx-auto w-full space-y-4 animate-pop">
-            <!-- Student HUD Header (Score, Timer, Multiplier, Streak) -->
-            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2">
+        <section id="view-student" class="hidden max-w-4xl mx-auto w-full space-y-4 animate-pop">
+            <!-- Student HUD Bar (Name, Clock, Completed Snowmen, Snowflakes) -->
+            <div class="bg-slate-900/85 backdrop-blur-md border border-sky-400/30 rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 shadow-lg">
                 <div class="flex items-center space-x-2.5 min-w-0">
-                    <div id="stu-team-dot" class="w-3.5 h-3.5 rounded-full bg-indigo-400 shrink-0"></div>
+                    <div id="stu-team-dot" class="w-3.5 h-3.5 rounded-full bg-sky-400 shrink-0"></div>
                     <div class="truncate">
                         <div class="flex items-center gap-1.5">
-                            <span id="stu-name-badge" class="font-display font-bold text-sm text-white truncate">Student</span>
+                            <span id="stu-name-badge" class="font-display font-bold text-sm sm:text-base text-white truncate">Student</span>
                             <span id="stu-streak-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40 shrink-0">
                                 🔥 2x
                             </span>
                         </div>
-                        <div id="stu-team-badge" class="text-[11px] text-indigo-200 font-medium truncate">Team</div>
+                        <div id="stu-team-badge" class="text-[11px] text-sky-200 font-medium truncate">Team</div>
                     </div>
                 </div>
 
                 <!-- Live Match Clock Pill -->
-                <div id="stu-clock-pill" class="hidden px-3 py-1 rounded-xl bg-slate-950/70 border border-white/15 text-center shrink-0">
-                    <span class="block text-[9px] font-bold uppercase text-slate-400">Time</span>
-                    <span id="stu-clock-display" class="font-display font-extrabold text-sm text-white">05:00</span>
+                <div id="stu-clock-pill" class="hidden px-3.5 py-1 rounded-xl bg-slate-950 border border-sky-400/30 text-center shrink-0">
+                    <span class="block text-[9px] font-bold uppercase text-sky-300">Time Left</span>
+                    <span id="stu-clock-display" class="font-display font-bold text-sm sm:text-base text-white">05:00</span>
                 </div>
 
-                <div class="text-right shrink-0">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-                        Gold (<span id="stu-mult-badge" class="text-emerald-300">1x</span>)
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Snowmen Built</div>
+                        <div id="stu-snowmen-count" class="font-display font-bold text-base text-white">0 ⛄</div>
                     </div>
-                    <div id="stu-score-display" class="font-display font-extrabold text-lg sm:text-xl text-amber-400">0</div>
+                    <div class="text-right bg-sky-500/20 border border-sky-400/30 px-3 py-1 rounded-xl">
+                        <div class="text-[10px] uppercase tracking-wider text-sky-200 font-bold">Snowflakes</div>
+                        <div id="stu-score-display" class="font-display font-bold text-base sm:text-lg text-amber-300">0 ❄️</div>
+                    </div>
                 </div>
             </div>
 
             <!-- Student Waiting Lobby -->
-            <div id="stu-stage-lobby" class="bg-white text-slate-900 rounded-3xl p-8 text-center space-y-4 shadow-2xl">
-                <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto animate-bounce">
-                    <i data-lucide="rocket" class="w-8 h-8"></i>
-                </div>
-                <h3 class="font-display font-extrabold text-2xl text-slate-900">You're In!</h3>
+            <div id="stu-stage-lobby" class="max-w-lg mx-auto bg-white text-slate-900 rounded-3xl p-8 text-center space-y-4 shadow-2xl border-2 border-sky-200">
+                <div class="text-6xl animate-bounce">⛄</div>
+                <h3 class="font-display font-bold text-2xl text-slate-900">Ready to Build!</h3>
                 <p class="text-sm text-slate-600">
-                    Get ready! As soon as your teacher starts the timer, solve math questions at your own speed and open Mystery Chests to collect the most Gold!
+                    As soon as your teacher starts the timer, solve each math question to unlock a <strong>Snowman Part</strong>! Complete all 8 parts to earn a <strong>+1,500 Snowflake Bonus</strong>!
                 </p>
-                <div id="stu-lobby-team-card" class="p-4 rounded-2xl bg-slate-100 font-bold text-sm text-slate-800">
-                    Ready to Race!
+                <div id="stu-lobby-team-card" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 font-bold text-sm text-sky-900">
+                    Waiting for Teacher to Start...
                 </div>
             </div>
 
-            <!-- Student Active Self-Paced Question View -->
-            <div id="stu-stage-question" class="hidden bg-white text-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between">
-                    <span id="stu-q-num" class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-                        Question #1
-                    </span>
-                    <span id="stu-q-std" class="text-xs font-bold text-slate-500">AL.5.4</span>
+            <!-- Student Active Game Split-Screen: Left = Live Snowman Canvas, Right = Math Question / Part Picker -->
+            <div id="stu-active-arena" class="hidden grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                <!-- LEFT: INTERACTIVE LIVE SNOWMAN WORKSHOP -->
+                <div class="md:col-span-5 bg-gradient-to-b from-sky-800 via-sky-900 to-slate-950 border-2 border-sky-400/40 rounded-3xl p-4 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+                    <div class="flex items-center justify-between z-10">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-white font-display font-bold text-xs">
+                            Snowman #<span id="stu-current-snowman-num">1</span>
+                        </span>
+                        <span id="stu-parts-progress-badge" class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs border border-amber-400/30">
+                            0 / 8 Parts
+                        </span>
+                    </div>
+
+                    <!-- Live SVG Snowman Scene -->
+                    <div id="stu-snowman-stage" class="my-2 flex items-center justify-center min-h-[230px] sm:min-h-[260px]">
+                        <!-- SVG Snowman injected dynamically via renderSnowmanSVG() -->
+                    </div>
+
+                    <!-- Parts Checklist Bar -->
+                    <div class="bg-slate-950/70 border border-white/10 rounded-2xl p-3 space-y-1.5 z-10">
+                        <div class="flex justify-between text-[11px] font-bold text-sky-200">
+                            <span>Snowman Progress</span>
+                            <span id="stu-bonus-hint">+1,500 ❄️ at 8/8!</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="stu-snowman-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
                 </div>
 
-                <p id="stu-q-prompt" class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">
-                    Question text...
-                </p>
+                <!-- RIGHT: MATH QUESTION OR SNOWMAN PART UNLOCKER -->
+                <div class="md:col-span-7 flex flex-col">
+                    <!-- Question Card -->
+                    <div id="stu-stage-question" class="flex-grow bg-white text-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-sky-100 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span id="stu-q-num" class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">
+                                    Question #1
+                                </span>
+                                <span id="stu-q-std" class="text-xs font-bold text-slate-500">AL.5.4</span>
+                            </div>
 
-                <!-- 4 Colorful Multiple Choice Tiles -->
-                <div id="stu-answer-area" class="space-y-2.5">
-                    <!-- Injected via JS -->
+                            <p id="stu-q-prompt" class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">
+                                Question text...
+                            </p>
+                        </div>
+
+                        <!-- 4 Colorful Multiple Choice Tiles -->
+                        <div id="stu-answer-area" class="space-y-2.5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Snowman Part Picker / Wrong Answer Feedback Card -->
+                    <div id="stu-stage-chest" class="hidden flex-grow bg-white text-slate-900 rounded-3xl p-6 shadow-2xl border-2 border-amber-300 flex flex-col justify-center text-center space-y-4">
+                        <!-- Dynamic Part Picker or Quick Retry injected via JS -->
+                    </div>
                 </div>
-            </div>
-
-            <!-- Student Mystery Chest / Wrong Answer Instant Feedback View (Self-Paced!) -->
-            <div id="stu-stage-chest" class="hidden bg-white text-slate-900 rounded-3xl p-6 shadow-2xl text-center space-y-4">
-                <!-- Dynamic Chest Picker or Quick Retry injected via JS -->
             </div>
 
             <!-- Student End of Game Summary -->
-            <div id="stu-stage-podium" class="hidden bg-white text-slate-900 rounded-3xl p-8 text-center space-y-4 shadow-2xl">
-                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
-                    <i data-lucide="award" class="w-8 h-8"></i>
-                </div>
-                <h3 class="font-display font-extrabold text-2xl text-slate-900">Time's Up!</h3>
+            <div id="stu-stage-podium" class="hidden max-w-lg mx-auto bg-white text-slate-900 rounded-3xl p-8 text-center space-y-4 shadow-2xl border-2 border-amber-300">
+                <div id="stu-final-snowman-preview" class="flex justify-center"></div>
+                <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">Time's Up! Awesome Snowman!</h3>
                 <p id="stu-final-summary" class="text-sm text-slate-600">
-                    Awesome hustle! Look up at the projector to see the final winners.
+                    Look up at the projector screen to see the Snowman Village Champions!
                 </p>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-                        <span class="block text-[11px] font-bold uppercase text-amber-700">Total Gold</span>
-                        <span id="stu-final-score" class="font-display font-extrabold text-2xl text-amber-900">0</span>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                        <span class="block text-[10px] font-bold uppercase text-amber-700">Snowflakes</span>
+                        <span id="stu-final-score" class="font-display font-bold text-xl text-amber-900">0</span>
                     </div>
-                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                        <span class="block text-[11px] font-bold uppercase text-indigo-600">Questions Solved</span>
-                        <span id="stu-final-solved" class="font-display font-extrabold text-2xl text-indigo-900">0</span>
+                    <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                        <span class="block text-[10px] font-bold uppercase text-sky-700">Snowmen</span>
+                        <span id="stu-final-snowmen" class="font-display font-bold text-xl text-sky-900">0</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+                        <span class="block text-[10px] font-bold uppercase text-indigo-600">Solved</span>
+                        <span id="stu-final-solved" class="font-display font-bold text-xl text-indigo-900">0</span>
                     </div>
                 </div>
             </div>
@@ -508,19 +573,19 @@
     <!-- Toast Banner -->
     <div id="game-toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center space-x-2 text-xs sm:text-sm font-semibold">
-            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            <span>⛄</span>
             <span id="game-toast-msg">Notification</span>
         </div>
     </div>
 
-    <!-- Firebase & Self-Paced Multiplayer Game Engine -->
+    <!-- Firebase & Build-a-Snowman Multiplayer Game Engine -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // NETLIFY CLOUD CONFIGURATION (Connected to classroom-math-arena)
+        // CLOUD CONFIGURATION (Connected to classroom-math-arena)
         // =========================================================================
         const NETLIFY_CLOUD_CONFIG = {
             apiKey: "AIzaSyB2MrOAAg29eMuvxkaqDv1ELHaqo368mko",
@@ -541,13 +606,147 @@
         let currentUser = null;
         let soundEnabled = true;
 
-        // Classroom Teams Configuration (Christmas Theme)
+        // Ambient Falling Snow Setup
+        function initAmbientSnow() {
+            const container = document.getElementById("ambient-snow-layer");
+            if (!container) return;
+            const flakes = ["❄", "❅", "❆", "•"];
+            let html = "";
+            for (let i = 0; i < 26; i++) {
+                const left = Math.random() * 100;
+                const dur = 7 + Math.random() * 9;
+                const delay = -(Math.random() * 12);
+                const size = 10 + Math.random() * 12;
+                html += `<span class="bg-snowflake" style="left:${left}vw; font-size:${size}px; animation-duration:${dur}s; animation-delay:${delay}s;">${flakes[i % flakes.length]}</span>`;
+            }
+            container.innerHTML = html;
+        }
+
+        // Classroom Snowman Squads
         const TEAMS = [
             { id: "bells", emoji: "🔔", name: "Jingle Bells", color: "bg-rose-600", border: "border-rose-400", text: "text-rose-300", badge: "bg-rose-500/20 text-rose-200" },
-            { id: "snowmen", emoji: "⛄", name: "Frosty Snowmen", color: "bg-sky-500", border: "border-sky-400", text: "text-sky-300", badge: "bg-sky-500/20 text-sky-200" },
+            { id: "snowmen", emoji: "⛄", name: "Frosty Builders", color: "bg-sky-500", border: "border-sky-400", text: "text-sky-300", badge: "bg-sky-500/20 text-sky-200" },
             { id: "elves", emoji: "🧝", name: "North Pole Elves", color: "bg-emerald-600", border: "border-emerald-400", text: "text-emerald-300", badge: "bg-emerald-500/20 text-emerald-200" },
-            { id: "gingerbread", emoji: "🍪", name: "Gingerbread Squad", color: "bg-amber-500", border: "border-amber-400", text: "text-amber-300", badge: "bg-amber-500/20 text-amber-200" }
+            { id: "gingerbread", emoji: "🍪", name: "Gingerbread Crew", color: "bg-amber-500", border: "border-amber-400", text: "text-amber-300", badge: "bg-amber-500/20 text-amber-200" }
         ];
+
+        // 8 Buildable Snowman Parts (In sequential build order!)
+        const SNOWMAN_PARTS = [
+            { key: "base", name: "Giant Base Snowball", icon: "⚪", points: 350, desc: "Sturdy snowy foundation!" },
+            { key: "middle", name: "Middle Snowball", icon: "☃️", points: 400, desc: "Stacked nice and round!" },
+            { key: "head", name: "Snowman Head", icon: "🔮", points: 450, desc: "Ready for a face!" },
+            { key: "face", name: "Carrot Nose & Coal Smile", icon: "🥕", points: 500, desc: "Crunchy carrot & cheerful grin!" },
+            { key: "arms", name: "Stick Arms & Mittens", icon: "🧤", points: 550, desc: "Cozy winter mittens!" },
+            { key: "scarf", name: "Striped Winter Scarf", icon: "🧣", points: 600, desc: "Warm & stylish!" },
+            { key: "hat", name: "Classic Top Hat", icon: "🎩", points: 650, desc: "Dapper snowman topper!" },
+            { key: "magic", name: "Holiday Star & Magic", icon: "✨", points: 750, desc: "Frosty comes to life!" }
+        ];
+
+        // SVG Snowman Renderer (Used on both Student Device & Teacher Projector Gallery!)
+        function renderSnowmanSVG(partsCount, sizeClass = "w-48 h-52") {
+            const p = Math.max(0, Math.min(8, partsCount || 0));
+            return `
+                <svg viewBox="0 0 200 220" class="${sizeClass} drop-shadow-xl overflow-visible">
+                    <!-- Snowy Ground Hill -->
+                    <ellipse cx="100" cy="206" rx="86" ry="12" fill="#e0f2fe" opacity="0.95" />
+                    <ellipse cx="100" cy="208" rx="70" ry="7" fill="#bae6fd" />
+
+                    ${p === 0 ? `
+                        <!-- Dotted outline guide before first snowball -->
+                        <circle cx="100" cy="166" r="36" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.7" />
+                        <text x="100" y="170" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="bold">Answer to Start!</text>
+                    ` : ""}
+
+                    ${p >= 1 ? `
+                        <!-- 1. Base Snowball -->
+                        <g class="part-pop">
+                            <circle cx="100" cy="166" r="38" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" />
+                            <path d="M 74 184 A 34 34 0 0 0 128 182" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round" />
+                            <!-- Coal Buttons -->
+                            <circle cx="100" cy="156" r="3.2" fill="#1e293b" />
+                            <circle cx="100" cy="172" r="3.2" fill="#1e293b" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 2 ? `
+                        <!-- 2. Middle Snowball -->
+                        <g class="part-pop">
+                            <circle cx="100" cy="116" r="29" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" />
+                            <circle cx="100" cy="112" r="3" fill="#1e293b" />
+                            <circle cx="100" cy="125" r="3" fill="#1e293b" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 5 ? `
+                        <!-- 5. Stick Arms & Mittens -->
+                        <g class="part-pop">
+                            <line x1="72" y1="112" x2="36" y2="92" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+                            <line x1="48" y1="98" x2="42" y2="85" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="34" cy="90" r="7" fill="#e11d48" />
+                            <line x1="128" y1="112" x2="164" y2="92" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+                            <line x1="152" y1="98" x2="158" y2="85" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="166" cy="90" r="7" fill="#e11d48" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 3 ? `
+                        <!-- 3. Head Snowball -->
+                        <g class="part-pop">
+                            <circle cx="100" cy="74" r="22" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 6 ? `
+                        <!-- 6. Cozy Striped Scarf -->
+                        <g class="part-pop">
+                            <rect x="78" y="91" width="44" height="10" rx="5" fill="#e11d48" />
+                            <rect x="86" y="91" width="6" height="10" fill="#fbbf24" />
+                            <rect x="104" y="91" width="6" height="10" fill="#fbbf24" />
+                            <path d="M 110 99 L 118 126 L 107 128 L 101 100 Z" fill="#e11d48" />
+                            <line x1="105" y1="112" x2="115" y2="110" stroke="#fbbf24" stroke-width="3" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 4 ? `
+                        <!-- 4. Carrot Nose, Coal Eyes & Smile -->
+                        <g class="part-pop">
+                            <circle cx="92" cy="68" r="2.8" fill="#0f172a" />
+                            <circle cx="108" cy="68" r="2.8" fill="#0f172a" />
+                            <circle cx="93" cy="67" r="0.9" fill="#ffffff" />
+                            <circle cx="109" cy="67" r="0.9" fill="#ffffff" />
+                            <!-- Carrot Nose -->
+                            <polygon points="100,72 121,76 100,79" fill="#f97316" />
+                            <!-- Coal Smile -->
+                            <circle cx="91" cy="81" r="1.8" fill="#0f172a" />
+                            <circle cx="96" cy="84" r="1.8" fill="#0f172a" />
+                            <circle cx="102" cy="84" r="1.8" fill="#0f172a" />
+                            <circle cx="107" cy="81" r="1.8" fill="#0f172a" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 7 ? `
+                        <!-- 7. Top Hat with Holly -->
+                        <g class="part-pop">
+                            <rect x="74" y="50" width="52" height="6" rx="3" fill="#1e293b" />
+                            <rect x="82" y="24" width="36" height="27" rx="3" fill="#0f172a" />
+                            <rect x="82" y="44" width="36" height="5" fill="#e11d48" />
+                            <circle cx="112" cy="46" r="3" fill="#22c55e" />
+                            <circle cx="115" cy="45" r="2" fill="#fbbf24" />
+                        </g>
+                    ` : ""}
+
+                    ${p >= 8 ? `
+                        <!-- 8. Holiday Sparkles & Golden Aura -->
+                        <g class="part-pop">
+                            <text x="42" y="54" font-size="18">✨</text>
+                            <text x="144" y="54" font-size="18">⭐</text>
+                            <text x="148" y="148" font-size="16">❄️</text>
+                            <text x="36" y="148" font-size="16">🎄</text>
+                        </g>
+                    ` : ""}
+                </svg>
+            `;
+        }
 
         // Default Alabama 5th Grade Standards Pool
         let standardsBank = [
@@ -573,18 +772,19 @@
         let stuClockInterval = null;
         let lastCelebratedPodium = false;
 
-        // Student Self-Paced Game State
+        // Student Self-Paced Snowman Builder State
         let myStudentId = "stu_" + Math.random().toString(36).substring(2, 10);
         let myStudentName = "";
         let myTeamId = "";
-        let myGold = 0;
-        let myMultiplier = 1;
+        let mySnowflakes = 0;
         let myStreak = 0;
         let mySolvedCount = 0;
+        let mySnowmanParts = 0; // 0 to 8
+        let myCompletedSnowmen = 0;
         let myQuestionNumber = 0;
         let myCurrentQuestion = null;
-        let stuScreenMode = "question"; // "question" | "chest" | "retry"
-        let chestChoices = [];
+        let stuScreenMode = "question"; // "question" | "unlock_part" | "retry"
+        let partBonusOptions = [];
 
         const localArenaChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("math_arena_live_sync") : null;
 
@@ -596,7 +796,7 @@
         }
 
         function launchConfetti(count = 36) {
-            const colors = ["#f59e0b", "#10b981", "#6366f1", "#f43f5e", "#38bdf8", "#a855f7"];
+            const colors = ["#38bdf8", "#fbbf24", "#10b981", "#f43f5e", "#818cf8", "#ffffff"];
             for (let i = 0; i < count; i++) {
                 const el = document.createElement("div");
                 el.className = "confetti-piece rounded-sm";
@@ -643,6 +843,8 @@
                             p.score = msg.score;
                             p.streak = msg.streak;
                             p.solved = msg.solved;
+                            p.snowmanParts = msg.snowmanParts;
+                            p.completedSnowmen = msg.completedSnowmen;
                             p.lastAction = msg.lastAction || "";
                             updateHostUI();
                             broadcastLocalRoomState();
@@ -957,19 +1159,19 @@
                 const div = randInt(12, 26);
                 const quot = randInt(18, 42);
                 const total = div * quot;
-                const correct = `${quot} pencils`;
+                const correct = `${quot} snowballs`;
                 const options = shuffleArray([
                     correct,
-                    `${quot + 4} pencils`,
-                    `${quot - 3} pencils`,
-                    `${quot + 10} pencils`
+                    `${quot + 4} snowballs`,
+                    `${quot - 3} snowballs`,
+                    `${quot + 10} snowballs`
                 ]);
                 return {
                     standard: stdObj.label,
-                    prompt: `A school has ${total} pencils divided equally into ${div} boxes. How many pencils are in each box?`,
+                    prompt: `Students made ${total} snowballs divided equally into ${div} baskets. How many snowballs are in each basket?`,
                     options,
                     correctAnswer: correct,
-                    explanation: `${total} ÷ ${div} = ${quot} pencils per box.`
+                    explanation: `${total} ÷ ${div} = ${quot} snowballs per basket.`
                 };
             }
 
@@ -1006,7 +1208,7 @@
                 ]);
                 return {
                     standard: stdObj.label,
-                    prompt: `A rectangular prism measures ${l} cm long, ${w} cm wide, and ${h} cm tall. What is its volume?`,
+                    prompt: `An ice block prism measures ${l} cm long, ${w} cm wide, and ${h} cm tall. What is its volume?`,
                     options,
                     correctAnswer: correct,
                     explanation: `Volume = l × w × h = ${l} × ${w} × ${h} = ${vol} cubic cm.`
@@ -1150,7 +1352,7 @@
                 }
             }
             updateCloudWarningBanner();
-            showToast(`Room ${roomPin} is live!`);
+            showToast(`Snowman Room ${roomPin} is live!`);
         };
 
         window.hostShuffleTeams = async function () {
@@ -1166,7 +1368,7 @@
             }
             updateHostUI();
             broadcastLocalRoomState();
-            showToast("Teams balanced & shuffled!");
+            showToast("Snowman Squads shuffled!");
         };
 
         function startHostCountdownLoop() {
@@ -1187,7 +1389,7 @@
         window.hostStartMatch = async function () {
             const activeStds = standardsBank.filter((s) => s.active);
             if (activeStds.length === 0) {
-                showToast("Select at least 1 standard in Game Settings!");
+                showToast("Select at least 1 standard in Settings!");
                 return;
             }
             const durationSec = parseInt(document.getElementById("host-duration-select").value, 10) || 300;
@@ -1237,12 +1439,16 @@
                 p.score = 0;
                 p.streak = 0;
                 p.solved = 0;
+                p.snowmanParts = 0;
+                p.completedSnowmen = 0;
                 p.lastAction = "";
                 if (db && roomPin) {
                     await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", p.id), {
                         score: 0,
                         streak: 0,
                         solved: 0,
+                        snowmanParts: 0,
+                        completedSnowmen: 0,
                         lastAction: ""
                     });
                 }
@@ -1270,7 +1476,7 @@
             podiumStage.classList.toggle("hidden", roomData.phase !== "podium");
 
             if (roomData.phase === "lobby") {
-                phaseBadge.textContent = "Waiting in Lobby";
+                phaseBadge.textContent = "Snowman Lobby";
                 startBtn.classList.remove("hidden");
                 endBtn.classList.add("hidden");
 
@@ -1278,8 +1484,8 @@
                 const shuffleBtn = document.getElementById("host-shuffle-btn");
                 if (heading) {
                     heading.innerHTML = isSolo
-                        ? `<i data-lucide="user-check" class="w-5 h-5 text-indigo-400"></i><span>Joined Challengers (Individual Free-For-All)</span>`
-                        : `<i data-lucide="users" class="w-5 h-5 text-indigo-400"></i><span>Classroom Teams (Auto-Balanced as Students Join)</span>`;
+                        ? `<i data-lucide="user-check" class="w-5 h-5 text-sky-400"></i><span>Joined Snowman Builders (Individual Free-For-All)</span>`
+                        : `<i data-lucide="users" class="w-5 h-5 text-sky-400"></i><span>Snowman Squads (Auto-Balanced as Students Join)</span>`;
                 }
                 if (shuffleBtn) shuffleBtn.classList.toggle("hidden", isSolo);
 
@@ -1289,8 +1495,8 @@
                     teamsGrid.innerHTML = roomPlayers.length === 0
                         ? `<div class="col-span-full bg-slate-900/80 border border-white/10 rounded-3xl p-8 text-center text-sm text-slate-400">Waiting for students to sign in with PIN <strong>${escapeHtml(roomPin)}</strong>...</div>`
                         : roomPlayers.map((m) => `
-                            <div class="bg-slate-900/90 border border-indigo-400/30 rounded-2xl p-3.5 flex items-center justify-between shadow">
-                                <span class="font-display font-bold text-sm text-white truncate">🎄 ${escapeHtml(m.name)}</span>
+                            <div class="bg-slate-900/90 border border-sky-400/30 rounded-2xl p-3.5 flex items-center justify-between shadow">
+                                <span class="font-display font-bold text-sm text-white truncate">⛄ ${escapeHtml(m.name)}</span>
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
                             </div>
                         `).join("");
@@ -1301,7 +1507,7 @@
                         return `
                             <div class="bg-slate-900/90 border-2 ${team.border} rounded-3xl p-4 space-y-3 shadow-lg">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-display font-extrabold text-base text-white flex items-center gap-1.5">
+                                    <span class="font-display font-bold text-base text-white flex items-center gap-1.5">
                                         <span>${team.emoji}</span>
                                         <span>${escapeHtml(team.name)}</span>
                                     </span>
@@ -1309,7 +1515,7 @@
                                 </div>
                                 <div class="space-y-1.5 min-h-[90px]">
                                     ${members.length === 0
-                                        ? `<p class="text-xs text-slate-500 italic">Waiting for players...</p>`
+                                        ? `<p class="text-xs text-slate-500 italic">Waiting for builders...</p>`
                                         : members.map((m) => `
                                             <div class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-white flex items-center justify-between">
                                                 <span>${escapeHtml(m.name)}</span>
@@ -1323,7 +1529,7 @@
                     }).join("");
                 }
             } else if (roomData.phase === "live") {
-                phaseBadge.textContent = "Live Rush in Progress";
+                phaseBadge.textContent = "Building in Progress";
                 startBtn.classList.add("hidden");
                 endBtn.classList.remove("hidden");
                 startHostCountdownLoop();
@@ -1333,13 +1539,11 @@
                     document.getElementById("host-clock-display").textContent = formatClock(rem);
                 }
 
-                // Live ticker from most recently active player
                 const recentPlayer = [...roomPlayers].reverse().find((p) => p.lastAction);
                 if (recentPlayer) {
                     document.getElementById("host-ticker-text").textContent = recentPlayer.lastAction;
                 }
 
-                // Team Standings Card (Only in Teams mode)
                 const teamCard = document.getElementById("host-team-standings-card");
                 teamCard.classList.toggle("hidden", isSolo);
 
@@ -1347,13 +1551,13 @@
                     const raceBars = document.getElementById("host-live-race-bars");
                     const teamTotals = TEAMS.map((team) => {
                         const members = roomPlayers.filter((p) => p.teamId === team.id);
-                        const totalGold = members.reduce((sum, m) => sum + (m.score || 0), 0);
-                        return { ...team, totalGold, count: members.length };
+                        const totalFlakes = members.reduce((sum, m) => sum + (m.score || 0), 0);
+                        return { ...team, totalFlakes, count: members.length };
                     });
-                    const topTeamGold = Math.max(1000, ...teamTotals.map((t) => t.totalGold));
+                    const topTeamFlakes = Math.max(1000, ...teamTotals.map((t) => t.totalFlakes));
 
                     raceBars.innerHTML = teamTotals.map((t) => {
-                        const pct = Math.min(100, Math.round((t.totalGold / topTeamGold) * 100));
+                        const pct = Math.min(100, Math.round((t.totalFlakes / topTeamFlakes) * 100));
                         return `
                             <div class="bg-slate-800/80 border border-white/10 rounded-2xl p-3 space-y-1.5">
                                 <div class="flex items-center justify-between text-xs font-bold">
@@ -1361,7 +1565,7 @@
                                         <span>${t.emoji}</span>
                                         <span>${escapeHtml(t.name)}</span>
                                     </span>
-                                    <span class="text-amber-400">${t.totalGold.toLocaleString()}</span>
+                                    <span class="text-amber-300">${t.totalFlakes.toLocaleString()} ❄️</span>
                                 </div>
                                 <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden">
                                     <div class="h-full ${t.color} transition-all duration-500 rounded-full" style="width: ${Math.max(6, pct)}%"></div>
@@ -1371,32 +1575,29 @@
                     }).join("");
                 }
 
-                // Individual Top 8 Leaderboard
+                // Live Snowman Village Gallery (Top 8 Builders with mini-Snowmen!)
                 const sortedPlayers = [...roomPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 8);
                 const lbEl = document.getElementById("host-live-leaderboard");
                 lbEl.innerHTML = sortedPlayers.length === 0
-                    ? `<p class="text-xs text-slate-400 col-span-full">Waiting for students to score points...</p>`
+                    ? `<p class="text-xs text-slate-400 col-span-full text-center py-6">Waiting for students to attach their first snowball...</p>`
                     : sortedPlayers.map((p, idx) => {
                         const teamObj = TEAMS.find((t) => t.id === p.teamId) || TEAMS[0];
+                        const parts = p.snowmanParts || 0;
+                        const completed = p.completedSnowmen || 0;
                         return `
-                            <div class="bg-slate-800/90 border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-between">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-7 h-7 rounded-xl ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-white/10 text-white"} font-display font-extrabold text-xs flex items-center justify-center shrink-0">
-                                        #${idx + 1}
-                                    </span>
-                                    <div class="truncate">
-                                        <div class="font-display font-bold text-sm text-white flex items-center gap-1.5">
-                                            <span class="truncate">${escapeHtml(p.name)}</span>
-                                            ${(p.streak || 0) >= 2 ? `<span class="text-xs">🔥${p.streak}x</span>` : ""}
-                                        </div>
-                                        <div class="text-[11px] text-slate-400">
-                                            ${isSolo ? `${p.solved || 0} solved` : `${teamObj.emoji} ${teamObj.name} • ${p.solved || 0} solved`}
-                                        </div>
-                                    </div>
+                            <div class="bg-gradient-to-b from-sky-900/80 to-slate-800/95 border ${idx === 0 ? "border-amber-400" : "border-white/15"} rounded-2xl p-3 text-center flex flex-col justify-between shadow-lg">
+                                <div class="flex items-center justify-between text-[11px] font-bold">
+                                    <span class="px-2 py-0.5 rounded-lg ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-white/10 text-white"}">#${idx + 1}</span>
+                                    <span class="text-sky-300">${completed > 0 ? `${completed}x ⛄` : `${parts}/8`}</span>
                                 </div>
-                                <span class="font-display font-extrabold text-base text-amber-400 shrink-0">
-                                    ${(p.score || 0).toLocaleString()}
-                                </span>
+                                <div class="my-1 flex justify-center">
+                                    ${renderSnowmanSVG(parts, "w-24 h-28")}
+                                </div>
+                                <div>
+                                    <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                                    <div class="text-[11px] text-slate-300 truncate">${isSolo ? `${p.solved || 0} solved` : `${teamObj.emoji} ${teamObj.name}`}</div>
+                                    <div class="font-display font-bold text-sm text-amber-300 mt-0.5">${(p.score || 0).toLocaleString()} ❄️</div>
+                                </div>
                             </div>
                         `;
                     }).join("");
@@ -1407,7 +1608,7 @@
 
                 if (!lastCelebratedPodium) {
                     lastCelebratedPodium = true;
-                    launchConfetti(55);
+                    launchConfetti(60);
                 }
 
                 const winTeamBanner = document.getElementById("podium-winning-team");
@@ -1422,25 +1623,27 @@
 
                     const winner = teamStandings[0];
                     winTeamBanner.innerHTML = `
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">1st Place Team</span>
-                        <div class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">${winner.emoji} ${escapeHtml(winner.name)}</div>
-                        <div class="text-sm text-indigo-200 mt-1">Total Workshop Gold: <strong>${winner.total.toLocaleString()}</strong></div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">1st Place Snowman Squad</span>
+                        <div class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">${winner.emoji} ${escapeHtml(winner.name)}</div>
+                        <div class="text-sm text-sky-200 mt-1">Total Snowflakes: <strong>${winner.total.toLocaleString()} ❄️</strong></div>
                     `;
                 }
 
                 const topPlayers = [...roomPlayers].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 3);
                 document.getElementById("podium-mvp-list").innerHTML = topPlayers.map((p, idx) => `
-                    <div class="bg-white/10 border border-white/15 rounded-2xl p-4 text-center">
-                        <div class="text-xs font-extrabold text-amber-400">#${idx + 1} Place</div>
-                        <div class="font-display font-bold text-lg text-white mt-0.5">${escapeHtml(p.name)}</div>
-                        <div class="text-sm font-bold text-emerald-300 mt-1">${(p.score || 0).toLocaleString()} Gold</div>
+                    <div class="bg-white/10 border border-white/15 rounded-2xl p-4 text-center space-y-1">
+                        <div class="text-xs font-extrabold text-amber-400">#${idx + 1} Master Builder</div>
+                        <div class="flex justify-center">${renderSnowmanSVG(Math.max(3, p.snowmanParts || 8), "w-24 h-28")}</div>
+                        <div class="font-display font-bold text-lg text-white">${escapeHtml(p.name)}</div>
+                        <div class="text-xs text-sky-200">${p.completedSnowmen || 0} Snowmen Completed</div>
+                        <div class="text-sm font-bold text-amber-300">${(p.score || 0).toLocaleString()} ❄️</div>
                     </div>
                 `).join("");
             }
             if (window.lucide) lucide.createIcons();
         }
 
-        // --- STUDENT SELF-PACED BLOOKET ENGINE ---
+        // --- STUDENT BUILD-A-SNOWMAN ENGINE ---
         function setJoinError(msg) {
             const banner = document.getElementById("join-error-banner");
             if (!banner) return;
@@ -1458,13 +1661,13 @@
             const teamObj = TEAMS.find((t) => t.id === myTeamId) || TEAMS[0];
             document.getElementById("stu-name-badge").textContent = myStudentName;
             if (isSolo) {
-                document.getElementById("stu-team-badge").textContent = "Individual Challenger";
+                document.getElementById("stu-team-badge").textContent = "Solo Snowman Builder";
                 document.getElementById("stu-team-dot").className = "w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0";
                 document.getElementById("stu-lobby-team-card").textContent = "Mode: Individual Free-For-All";
             } else {
                 document.getElementById("stu-team-badge").textContent = `${teamObj.emoji} ${teamObj.name}`;
                 document.getElementById("stu-team-dot").className = `w-3.5 h-3.5 rounded-full ${teamObj.color} shrink-0`;
-                document.getElementById("stu-lobby-team-card").textContent = `Assigned Team: ${teamObj.emoji} ${teamObj.name}`;
+                document.getElementById("stu-lobby-team-card").textContent = `Your Squad: ${teamObj.emoji} ${teamObj.name}`;
             }
         }
 
@@ -1498,10 +1701,11 @@
             if (!roomData) return;
             updateStudentHeaderBadge();
             if (roomData.phase === "live" && prevPhase !== "live") {
-                myGold = 0;
-                myMultiplier = 1;
+                mySnowflakes = 0;
                 myStreak = 0;
                 mySolvedCount = 0;
+                mySnowmanParts = 0;
+                myCompletedSnowmen = 0;
                 myQuestionNumber = 0;
                 startStudentCountdownLoop();
                 dealNextSelfPacedQuestion();
@@ -1534,7 +1738,7 @@
 
             const btn = document.getElementById("join-submit-btn");
             btn.disabled = true;
-            btn.textContent = "Connecting to Arena...";
+            btn.textContent = "Entering Snowman Workshop...";
 
             try {
                 const cloudReady = await initCloud();
@@ -1561,6 +1765,8 @@
                                     score: 0,
                                     streak: 0,
                                     solved: 0,
+                                    snowmanParts: 0,
+                                    completedSnowmen: 0,
                                     lastAction: ""
                                 }
                             });
@@ -1624,10 +1830,11 @@
                 roomPin = pinVal;
                 myStudentName = nameVal;
                 myTeamId = assignedTeamId;
-                myGold = 0;
-                myMultiplier = 1;
+                mySnowflakes = 0;
                 myStreak = 0;
                 mySolvedCount = 0;
+                mySnowmanParts = 0;
+                myCompletedSnowmen = 0;
 
                 await setDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", pinVal, "players", myStudentId), {
                     name: myStudentName,
@@ -1635,7 +1842,9 @@
                     score: 0,
                     streak: 0,
                     solved: 0,
-                    lastAction: `${myStudentName} joined the Arena!`,
+                    snowmanParts: 0,
+                    completedSnowmen: 0,
+                    lastAction: `⛄ ${myStudentName} entered the Snowman Workshop!`,
                     joinedAt: new Date().toISOString()
                 }, { merge: true });
 
@@ -1674,14 +1883,15 @@
                 setJoinError(`Could not join the game${detail}. Check your internet connection and try again.`);
             } finally {
                 btn.disabled = false;
-                btn.textContent = "Enter Arena →";
+                btn.textContent = "⛄ Join Snowman Rush →";
             }
         };
 
-        async function syncStudentScoreToHost(actionMessage) {
-            document.getElementById("stu-score-display").textContent = myGold.toLocaleString();
-            document.getElementById("stu-mult-badge").textContent = `${myMultiplier.toFixed(myMultiplier % 1 === 0 ? 0 : 1)}x`;
-            document.getElementById("stu-final-score").textContent = myGold.toLocaleString();
+        async function syncStudentProgressToHost(actionMessage) {
+            document.getElementById("stu-score-display").textContent = `${mySnowflakes.toLocaleString()} ❄️`;
+            document.getElementById("stu-snowmen-count").textContent = `${myCompletedSnowmen} ⛄`;
+            document.getElementById("stu-final-score").textContent = `${mySnowflakes.toLocaleString()} ❄️`;
+            document.getElementById("stu-final-snowmen").textContent = `${myCompletedSnowmen} ⛄`;
             document.getElementById("stu-final-solved").textContent = mySolvedCount;
 
             if (!db && localArenaChannel && roomPin) {
@@ -1689,9 +1899,11 @@
                     type: "player_progress_update",
                     pin: roomPin,
                     playerId: myStudentId,
-                    score: myGold,
+                    score: mySnowflakes,
                     streak: myStreak,
                     solved: mySolvedCount,
+                    snowmanParts: mySnowmanParts,
+                    completedSnowmen: myCompletedSnowmen,
                     lastAction: actionMessage
                 });
             }
@@ -1699,13 +1911,15 @@
             if (db && roomPin) {
                 try {
                     await updateDoc(doc(db, "artifacts", appId, "public", "data", "arena_rooms", roomPin, "players", myStudentId), {
-                        score: myGold,
+                        score: mySnowflakes,
                         streak: myStreak,
                         solved: mySolvedCount,
+                        snowmanParts: mySnowmanParts,
+                        completedSnowmen: myCompletedSnowmen,
                         lastAction: actionMessage
                     });
                 } catch (err) {
-                    console.error("Score sync error:", err);
+                    console.error("Progress sync error:", err);
                 }
             }
         }
@@ -1720,16 +1934,16 @@
                 mySolvedCount += 1;
                 playTone("G5", "16n");
 
-                // Generate 3 Blooket-style Mystery Chest choices
-                const allRewards = [
-                    { type: "gold", amount: Math.round(500 * myMultiplier), icon: "🎁", title: `+${Math.round(500 * myMultiplier)} Gold!`, desc: "Toy Box Bonus" },
-                    { type: "gold", amount: Math.round(800 * myMultiplier), icon: "🎄", title: `+${Math.round(800 * myMultiplier)} Gold!`, desc: "Holiday Jackpot" },
-                    { type: "mult", add: 0.5, icon: "⚡", title: "+0.5x Multiplier!", desc: "Workshop Upgrade" },
-                    { type: "double", icon: "🌟", title: "2x Current Gold!", desc: "North Star Miracle" },
-                    { type: "gold", amount: Math.round(350 * myMultiplier), icon: "❄️", title: `+${Math.round(350 * myMultiplier)} Gold!`, desc: "Snowball Cache" }
-                ];
-                chestChoices = shuffleArray(allRewards).slice(0, 3);
-                stuScreenMode = "chest";
+                // Next sequential snowman part + 3 bonus snowflake crates to pick from!
+                const nextPart = SNOWMAN_PARTS[mySnowmanParts] || SNOWMAN_PARTS[0];
+                const streakBonus = myStreak >= 2 ? 150 * Math.min(4, myStreak) : 0;
+                partBonusOptions = shuffleArray([
+                    { icon: "❄️", label: "Snowdrift Crate", bonus: 200 + streakBonus },
+                    { icon: "🎁", label: "Elf Gift Box", bonus: 350 + streakBonus },
+                    { icon: "🌟", label: "North Star Crate", bonus: 500 + streakBonus }
+                ]);
+                window._pendingSnowmanPart = nextPart;
+                stuScreenMode = "unlock_part";
                 renderStudentGame();
             } else {
                 myStreak = 0;
@@ -1739,51 +1953,74 @@
             }
         };
 
-        window.pickWorkshopChest = async function (idx) {
-            const reward = chestChoices[idx];
-            if (!reward) return;
+        window.attachUnlockedSnowmanPart = async function (crateIdx) {
+            const part = window._pendingSnowmanPart || SNOWMAN_PARTS[mySnowmanParts];
+            const crate = partBonusOptions[crateIdx] || { bonus: 250 };
 
-            let tickerMsg = "";
-            if (reward.type === "gold") {
-                myGold += reward.amount;
-                tickerMsg = `🎁 ${myStudentName} found +${reward.amount.toLocaleString()} Gold!`;
-            } else if (reward.type === "mult") {
-                myMultiplier = Math.min(5, myMultiplier + reward.add);
-                myGold += Math.round(250 * myMultiplier);
-                tickerMsg = `⚡ ${myStudentName} upgraded Workshop to ${myMultiplier}x!`;
-            } else if (reward.type === "double") {
-                const bonus = Math.max(400, Math.min(2500, myGold));
-                myGold += bonus;
-                tickerMsg = `🌟 ${myStudentName} hit a North Star Jackpot (+${bonus.toLocaleString()})!`;
+            mySnowmanParts += 1;
+            let earned = part.points + crate.bonus;
+            let completedBanner = "";
+            let tickerMsg = `⛄ ${myStudentName} added ${part.name} (+${earned} ❄️)!`;
+
+            if (mySnowmanParts >= 8) {
+                myCompletedSnowmen += 1;
+                earned += 1500;
+                completedBanner = `🎉 SNOWMAN #${myCompletedSnowmen} COMPLETE! +1,500 ❄️ Bonus!`;
+                tickerMsg = `🏆 ${myStudentName} finished Snowman #${myCompletedSnowmen} (+${earned.toLocaleString()} ❄️)!`;
+                launchConfetti(45);
+            } else {
+                launchConfetti(18);
             }
 
+            mySnowflakes += earned;
             playTone("B5", "8n");
-            launchConfetti(22);
-            await syncStudentScoreToHost(tickerMsg);
+            updateSnowmanCanvasUI();
+            await syncStudentProgressToHost(tickerMsg);
 
-            // Show chest reveal briefly, then deal next question right away!
             const chestStage = document.getElementById("stu-stage-chest");
             chestStage.innerHTML = `
-                <div class="py-4 space-y-3 animate-pop">
-                    <div class="text-5xl">${reward.icon}</div>
-                    <h4 class="font-display font-extrabold text-2xl text-amber-600">${escapeHtml(reward.title)}</h4>
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">${escapeHtml(reward.desc)} • Next question loading...</p>
+                <div class="py-4 space-y-2.5 animate-pop">
+                    <div class="text-5xl">${part.icon}</div>
+                    <h4 class="font-display font-bold text-xl sm:text-2xl text-sky-700">Attached: ${escapeHtml(part.name)}!</h4>
+                    <div class="font-display font-bold text-lg text-amber-600">+${earned.toLocaleString()} Snowflakes ❄️</div>
+                    ${completedBanner ? `<div class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs">${completedBanner}</div>` : ""}
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 pt-1">Next math question loading...</p>
                 </div>
             `;
+
             setTimeout(() => {
+                if (mySnowmanParts >= 8) {
+                    mySnowmanParts = 0; // Start next Snowman!
+                    updateSnowmanCanvasUI();
+                }
                 if (roomData && roomData.phase === "live") {
                     dealNextSelfPacedQuestion();
                 }
-            }, 950);
+            }, 1150);
         };
 
         window.continueAfterMiss = function () {
             dealNextSelfPacedQuestion();
         };
 
+        function updateSnowmanCanvasUI() {
+            const stage = document.getElementById("stu-snowman-stage");
+            if (stage) stage.innerHTML = renderSnowmanSVG(mySnowmanParts, "w-48 h-52 sm:w-52 sm:h-56");
+
+            const numEl = document.getElementById("stu-current-snowman-num");
+            if (numEl) numEl.textContent = myCompletedSnowmen + 1;
+
+            const badgeEl = document.getElementById("stu-parts-progress-badge");
+            if (badgeEl) badgeEl.textContent = `${mySnowmanParts} / 8 Parts`;
+
+            const barEl = document.getElementById("stu-snowman-progress-bar");
+            if (barEl) barEl.style.width = `${Math.round((mySnowmanParts / 8) * 100)}%`;
+        }
+
         function renderStudentGame() {
             if (!roomData) return;
             const lobbyStage = document.getElementById("stu-stage-lobby");
+            const activeArena = document.getElementById("stu-active-arena");
             const qStage = document.getElementById("stu-stage-question");
             const chestStage = document.getElementById("stu-stage-chest");
             const podiumStage = document.getElementById("stu-stage-podium");
@@ -1791,11 +2028,12 @@
 
             const isLive = roomData.phase === "live";
             lobbyStage.classList.toggle("hidden", roomData.phase !== "lobby");
+            activeArena.classList.toggle("hidden", !isLive);
             podiumStage.classList.toggle("hidden", roomData.phase !== "podium");
             clockPill.classList.toggle("hidden", !isLive);
 
             qStage.classList.toggle("hidden", !(isLive && stuScreenMode === "question"));
-            chestStage.classList.toggle("hidden", !(isLive && (stuScreenMode === "chest" || stuScreenMode === "retry")));
+            chestStage.classList.toggle("hidden", !(isLive && (stuScreenMode === "unlock_part" || stuScreenMode === "retry")));
 
             // Streak badge
             const streakBadge = document.getElementById("stu-streak-badge");
@@ -1806,6 +2044,15 @@
                 } else {
                     streakBadge.classList.add("hidden");
                 }
+            }
+
+            if (roomData.phase === "podium") {
+                const finalPreview = document.getElementById("stu-final-snowman-preview");
+                if (finalPreview) finalPreview.innerHTML = renderSnowmanSVG(Math.max(4, mySnowmanParts || 8), "w-36 h-40");
+            }
+
+            if (isLive) {
+                updateSnowmanCanvasUI();
             }
 
             if (isLive && stuScreenMode === "question" && myCurrentQuestion) {
@@ -1824,24 +2071,36 @@
 
                 document.getElementById("stu-answer-area").innerHTML = myCurrentQuestion.options.map((opt, idx) => `
                     <button type="button" data-choice="${escapeHtml(opt)}" onclick="submitSelfPacedAnswer(this.dataset.choice)"
-                        class="answer-tile w-full p-4 rounded-2xl ${tileColors[idx % 4]} hover:text-white border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition">
-                        <span class="w-9 h-9 rounded-xl ${badgeColors[idx % 4]} text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                        class="answer-tile w-full p-3.5 sm:p-4 rounded-2xl ${tileColors[idx % 4]} hover:text-white border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition">
+                        <span class="w-9 h-9 rounded-xl ${badgeColors[idx % 4]} text-white font-display font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
                             ${letters[idx]}
                         </span>
                         <span>${escapeHtml(opt)}</span>
                     </button>
                 `).join("");
-            } else if (isLive && stuScreenMode === "chest") {
+            } else if (isLive && stuScreenMode === "unlock_part") {
+                const nextPart = window._pendingSnowmanPart || SNOWMAN_PARTS[mySnowmanParts];
                 chestStage.innerHTML = `
                     <div class="space-y-4 animate-pop">
                         <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs uppercase tracking-wider">
-                            ✅ Correct! Pick a Mystery Chest
+                            ✅ Correct! Part #${mySnowmanParts + 1} Unlocked!
                         </span>
-                        <h3 class="font-display font-extrabold text-xl text-slate-900">Choose 1 Chest to Open!</h3>
-                        <div class="grid grid-cols-3 gap-3 pt-1">
-                            <button type="button" onclick="pickWorkshopChest(0)" class="chest-wiggle p-5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-400 text-4xl shadow-md transition">🎁</button>
-                            <button type="button" onclick="pickWorkshopChest(1)" class="chest-wiggle p-5 rounded-2xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-400 text-4xl shadow-md transition">🎄</button>
-                            <button type="button" onclick="pickWorkshopChest(2)" class="chest-wiggle p-5 rounded-2xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-400 text-4xl shadow-md transition">⭐</button>
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-center gap-3">
+                            <span class="text-4xl">${nextPart.icon}</span>
+                            <div class="text-left">
+                                <div class="font-display font-bold text-base text-slate-900">${escapeHtml(nextPart.name)}</div>
+                                <div class="text-xs text-sky-700 font-semibold">+${nextPart.points} ❄️ Base Value</div>
+                            </div>
+                        </div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tap a Bonus Crate to Attach Your Part!</p>
+                        <div class="grid grid-cols-3 gap-3">
+                            ${partBonusOptions.map((c, idx) => `
+                                <button type="button" onclick="attachUnlockedSnowmanPart(${idx})"
+                                    class="part-card p-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 flex flex-col items-center gap-1 shadow-md transition">
+                                    <span class="text-3xl">${c.icon}</span>
+                                    <span class="text-[11px] font-bold text-slate-700">${escapeHtml(c.label)}</span>
+                                </button>
+                            `).join("")}
                         </div>
                     </div>
                 `;
@@ -1849,14 +2108,14 @@
                 chestStage.innerHTML = `
                     <div class="space-y-4 animate-pop">
                         <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider">
-                            Not Quite!
+                            Almost! Keep Building!
                         </span>
                         <div class="p-4 rounded-2xl bg-slate-100 text-left space-y-1">
                             <div class="text-xs font-bold text-slate-500 uppercase">Correct Answer</div>
-                            <div class="font-display font-extrabold text-base text-slate-900">${escapeHtml(myCurrentQuestion.correctAnswer)}</div>
+                            <div class="font-display font-bold text-base text-slate-900">${escapeHtml(myCurrentQuestion.correctAnswer)}</div>
                             <p class="text-xs text-slate-600 pt-1">${escapeHtml(myCurrentQuestion.explanation)}</p>
                         </div>
-                        <button type="button" onclick="continueAfterMiss()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-base shadow transition">
+                        <button type="button" onclick="continueAfterMiss()" class="w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-bold text-base shadow transition">
                             Next Question →
                         </button>
                     </div>
@@ -1867,6 +2126,7 @@
         }
 
         // --- BOOTSTRAP ---
+        initAmbientSnow();
         initCloud();
         if (window.lucide) lucide.createIcons();
     </script>
